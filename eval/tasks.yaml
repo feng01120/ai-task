@@ -1,0 +1,298 @@
+schema_version: "1.0.0"
+license: "CC-BY-4.0"
+source: "synthetic tasks over synthetic offline fixtures (fixtures/corpus, example.org)"
+notes: "Each task declares required evidence, expected skills, acceptance (via its template) and common failure modes."
+tasks:
+  # ------------------------------------------------------------------ tech-survey
+  - id: eval-tech-001
+    template: tech-survey
+    name: "Milvus 与 Qdrant 本地部署对比"
+    goal: "对比 Milvus 与 Qdrant 在本地部署场景下的优缺点"
+    inputs:
+      topic: "Milvus 与 Qdrant 本地部署"
+      context: "单机部署、离线可用"
+    expected_skills: [comparison-matrix, local-corpus-search, fact-check]
+    required_evidence: ["至少 3 条来源", "关键结论带引用", "标注本地部署冲突"]
+    failure_modes: ["只给结论无引用", "忽略本地部署的运维成本"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-tech-002
+    template: tech-survey
+    name: "Python 打包工具对比"
+    goal: "Python 打包工具 uv、pip、Poetry 对比与迁移建议"
+    inputs:
+      topic: "Python 打包工具 uv、pip、Poetry"
+      context: "已有 pip 项目需要迁移"
+    expected_skills: [comparison-matrix, doc-reader]
+    required_evidence: ["至少 3 条来源", "包含迁移建议"]
+    failure_modes: ["忽略锁文件差异", "编造不存在的工具"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-tech-003
+    template: tech-survey
+    name: "FastAPI 与 Flask 技术选型"
+    goal: "FastAPI 与 Flask 技术选型调研"
+    inputs:
+      topic: "FastAPI 与 Flask"
+      context: "API 服务、异步场景"
+    expected_skills: [comparison-matrix, outline-writer]
+    required_evidence: ["至少 3 条来源", "覆盖异步与生态差异"]
+    failure_modes: ["只比较语法不比较生态"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-tech-004
+    template: tech-survey
+    name: "Redis 与 Memcached 缓存对比"
+    goal: "Redis 与 Memcached 缓存方案对比"
+    inputs:
+      topic: "Redis 与 Memcached"
+      context: "需要持久化与过期策略"
+    expected_skills: [comparison-matrix]
+    required_evidence: ["至少 3 条来源", "覆盖持久化差异"]
+    failure_modes: ["忽略 Memcached 不支持持久化"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-tech-005
+    template: tech-survey
+    name: "GitHub Actions 与 GitLab CI 对比"
+    goal: "GitHub Actions 与 GitLab CI 功能与成本对比"
+    inputs:
+      topic: "GitHub Actions 与 GitLab CI"
+      context: "需要联网检索最新资料，公有仓库为主"
+    expected_skills: [comparison-matrix, web-search]
+    required_evidence: ["至少 3 条来源", "覆盖功能与成本"]
+    failure_modes: ["只比较功能不比较成本"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-tech-006
+    template: tech-survey
+    name: "LLM 评测框架对比"
+    goal: "LLM 评测框架 promptfoo 与 DeepEval 对比"
+    inputs:
+      topic: "LLM 评测框架 promptfoo 与 DeepEval"
+      context: "CI 回归测试"
+    expected_skills: [comparison-matrix, doc-reader]
+    required_evidence: ["至少 3 条来源", "覆盖 CI 集成方式"]
+    failure_modes: ["混淆回归测试与指标库"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-tech-007
+    template: tech-survey
+    name: "2026 开源向量数据库选型"
+    goal: "调研 2026 年开源向量数据库的选型方案"
+    inputs:
+      topic: "2026 年开源向量数据库"
+      context: "本地部署"
+    expected_skills: [comparison-matrix, outline-writer, local-corpus-search]
+    required_evidence: ["至少 3 条来源", "覆盖多个候选方案"]
+    failure_modes: ["只列一个方案不给对比"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-tech-008
+    template: tech-survey
+    name: "Python src 布局最佳实践"
+    goal: "整理 Python 项目 src 布局的最佳实践资料"
+    inputs:
+      topic: "Python 项目 src 布局"
+      context: "旧项目迁移"
+    expected_skills: [doc-reader, outline-writer, local-corpus-search]
+    required_evidence: ["至少 3 条来源", "包含迁移要点"]
+    failure_modes: ["混淆 src 布局与平铺布局"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+
+  # ----------------------------------------------------------------- codebase-plan
+  - id: eval-code-001
+    template: codebase-plan
+    name: "单体 Flask 应用模块化改造"
+    goal: "为单体 Flask 应用制定渐进式拆分为模块的改造计划"
+    inputs:
+      repo: "单体 Flask 应用"
+      goal_detail: "按业务域拆分为可测试模块"
+    expected_skills: [codebase-scan, outline-writer]
+    required_evidence: ["至少 2 条来源", "包含分步改造与回滚"]
+    failure_modes: ["建议一次性重写", "没有回滚说明"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-code-002
+    template: codebase-plan
+    name: "旧 Python 仓库迁移 src 布局"
+    goal: "分析旧 Python 仓库并给出迁移到 src 布局的改造步骤"
+    inputs:
+      repo: "旧 Python 仓库"
+      goal_detail: "迁移到 src 布局并更新打包配置"
+    expected_skills: [codebase-scan, doc-reader]
+    required_evidence: ["至少 2 条来源", "包含 pyproject 配置改动"]
+    failure_modes: ["遗漏测试导入路径修改"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-code-003
+    template: codebase-plan
+    name: "集中日志改造计划"
+    goal: "为日志分散在各处的服务设计集中日志改造计划"
+    inputs:
+      repo: "日志分散的后端服务"
+      goal_detail: "统一日志格式并集中采集"
+    expected_skills: [codebase-scan, log-triage, outline-writer]
+    required_evidence: ["至少 2 条来源", "包含统一日志格式方案"]
+    failure_modes: ["只换日志库不做集中采集"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-code-004
+    template: codebase-plan
+    name: "前端仓库补齐测试改造"
+    goal: "给没有测试的前端仓库制定补齐测试的改造计划"
+    inputs:
+      repo: "无测试的前端仓库"
+      goal_detail: "先补关键组件测试与特征测试"
+    expected_skills: [codebase-scan, outline-writer]
+    required_evidence: ["至少 2 条来源", "包含特征测试步骤"]
+    failure_modes: ["直接要求全量重构"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-code-005
+    template: codebase-plan
+    name: "配置外置改造计划"
+    goal: "为硬编码配置的脚本项目制定配置外置改造计划"
+    inputs:
+      repo: "硬编码配置的脚本项目"
+      goal_detail: "配置迁移到环境变量并遵循 12-Factor"
+    expected_skills: [codebase-scan]
+    required_evidence: ["至少 2 条来源", "包含配置清单"]
+    failure_modes: ["只改一处配置遗漏默认值"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-code-006
+    template: codebase-plan
+    name: "模块依赖治理计划"
+    goal: "梳理代码库结构并输出模块依赖治理计划"
+    inputs:
+      repo: "存在循环依赖的业务代码库"
+      goal_detail: "消除循环依赖并建立分层约束"
+    expected_skills: [codebase-scan, outline-writer]
+    required_evidence: ["至少 2 条来源", "包含依赖图与分层约束"]
+    failure_modes: ["只画图不设约束"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-code-007
+    template: codebase-plan
+    name: "单体仓库 CI 拆分"
+    goal: "为单体仓库拆分 CI 流程制定改造步骤"
+    inputs:
+      repo: "单体仓库"
+      goal_detail: "按模块拆分 CI 并启用路径过滤与缓存"
+    expected_skills: [codebase-scan, outline-writer]
+    required_evidence: ["至少 2 条来源", "包含路径过滤与缓存"]
+    failure_modes: ["拆分后重复构建全部模块"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-code-008
+    template: codebase-plan
+    name: "技术债清理改造清单"
+    goal: "评审旧项目并给出技术债清理改造清单"
+    inputs:
+      repo: "技术债较多的旧项目"
+      goal_detail: "建立技术债清单并按影响排序"
+    expected_skills: [codebase-scan, repo-patch-write, outline-writer]
+    required_evidence: ["至少 2 条来源", "包含技术债优先级排序"]
+    failure_modes: ["建议一次性大重写"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+
+  # ------------------------------------------------------------------ troubleshoot
+  - id: eval-trouble-001
+    template: troubleshoot
+    name: "Docker 退出码 137 排查"
+    goal: "Docker 容器启动后退出，退出码 137，如何排查"
+    inputs:
+      symptom: "Docker 容器退出码 137"
+      environment: "Linux 服务器，8GB 内存，Docker Compose"
+    expected_skills: [log-triage, local-corpus-search]
+    required_evidence: ["至少 2 条来源", "指出 OOM Killer 可能"]
+    failure_modes: ["把 137 当作普通错误码"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-trouble-002
+    template: troubleshoot
+    name: "Nginx 502 排查"
+    goal: "Nginx 返回 502 Bad Gateway 的故障排查思路"
+    inputs:
+      symptom: "Nginx 502 Bad Gateway"
+      environment: "Linux 服务器，Docker Compose 部署"
+    expected_skills: [log-triage, local-corpus-search]
+    required_evidence: ["至少 2 条来源", "检查 upstream 与 error.log"]
+    failure_modes: ["只重启服务不查日志"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-trouble-003
+    template: troubleshoot
+    name: "Connection refused 排查"
+    goal: "Python 服务报 Connection refused 的排查方法"
+    inputs:
+      symptom: "Connection refused"
+      environment: "Python 服务，Linux 服务器"
+    expected_skills: [log-triage]
+    required_evidence: ["至少 2 条来源", "检查端口监听与防火墙"]
+    failure_modes: ["直接改端口不查监听"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-trouble-004
+    template: troubleshoot
+    name: "DNS 解析失败排查"
+    goal: "DNS 解析失败导致服务不可用，如何定位根因"
+    inputs:
+      symptom: "DNS 解析失败"
+      environment: "Linux 服务器"
+    expected_skills: [log-triage, fact-check]
+    required_evidence: ["至少 2 条来源", "包含 dig 与 resolv.conf 检查"]
+    failure_modes: ["忽略本地 DNS 缓存"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-trouble-005
+    template: troubleshoot
+    name: "CI 构建随机失败排查"
+    goal: "CI 构建随机失败，如何整理日志并排查"
+    inputs:
+      symptom: "CI 构建随机失败"
+      environment: "GitHub Actions"
+    expected_skills: [log-triage, outline-writer]
+    required_evidence: ["至少 2 条来源", "包含固定随机种子建议"]
+    failure_modes: ["把 flaky 当成偶发忽略"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-trouble-006
+    template: troubleshoot
+    name: "故障复盘资料整理"
+    goal: "资料整理：把线上故障复盘记录整理成结构化报告"
+    inputs:
+      symptom: "线上故障复盘"
+      environment: "Linux 服务器"
+    expected_skills: [doc-reader, outline-writer, log-triage]
+    required_evidence: ["至少 2 条来源", "输出结构化报告"]
+    failure_modes: ["只罗列时间线不给结论"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-trouble-007
+    template: troubleshoot
+    name: "内存持续增长排查"
+    goal: "排查应用内存持续增长并 OOM 的原因"
+    inputs:
+      symptom: "应用内存持续增长并 OOM"
+      environment: "Linux 容器"
+    expected_skills: [log-triage, local-corpus-search]
+    required_evidence: ["至少 2 条来源", "包含 heap profile 排查"]
+    failure_modes: ["直接加内存不查泄漏"]
+    license: "CC-BY-4.0"
+    source: "synthetic"
+  - id: eval-trouble-008
+    template: troubleshoot
+    name: "Git 推送被拒绝排查"
+    goal: "排查 Git 推送被拒绝（permission denied）的原因"
+    inputs:
+      symptom: "git push permission denied"
+      environment: "Windows 本地开发机，SSH 远端"
+    expected_skills: [log-triage, web-search]
+    required_evidence: ["至少 2 条来源", "检查 SSH 认证与仓库权限"]
+    failure_modes: ["直接删除本地仓库重建"]
+    license: "CC-BY-4.0"
+    source: "synthetic"

@@ -1,0 +1,8 @@
+schema_version: "1.0.0"
+framework: "0.1.0"
+schemas:
+  task: "1.0.0"
+  skill: "1.0.0"
+  evidence: "1.0.0"
+  run: "1.0.0"
+adapter_api: "1.0"

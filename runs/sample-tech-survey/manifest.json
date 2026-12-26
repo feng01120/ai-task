@@ -1,0 +1,53 @@
+{
+  "dependency_lock": {
+    "file": "requirements.lock",
+    "note": "stdlib only: no third-party runtime dependencies",
+    "sha256": "985eef0d8a8dd9137f556e8585a06646bbf67d93d3f9e55c205a71d46426f1c3"
+  },
+  "execution_time_utc": "2026-12-26T12:05:09Z",
+  "framework": {
+    "name": "ai-task",
+    "version": "0.1.0"
+  },
+  "git_commit": "unknown",
+  "hashes": {
+    "cache": "sha256:9dbf290be58eba66",
+    "evidence": "0596061954fdf7ea0d685b504861a90049cfad9547937abb52b37a59cf609e3f",
+    "input": "6300d978df69c61051e979399340af1fa2d5f2ec57b6beec2362a16b2d9a81b6",
+    "output": "b72da85ad6309588f710e5dcd4edff623dd4f0ad0a9f4265308a25c0c5f941f5",
+    "retrieval_config": "244029280254182f",
+    "skill_index": "afab012b33be0b47327d6cb2e5009665eb9d78aab3e02ddd352addc024b0a330",
+    "skills_used": "7b57035c53779d3bbfe930c7db626404d8199d792e3c35a729152029b4d5f8aa",
+    "template": "dc34af67f5775d6f4b8996d742ebebeeb0d095af3af4a50ed5219747376cb4f1"
+  },
+  "metrics": {
+    "cost_usd": 0.0,
+    "duration_ms": 1253,
+    "retrieval_calls": 2,
+    "rework_count": 0,
+    "skill_candidates": 3,
+    "tokens": 0
+  },
+  "model": {
+    "id": "offline-deterministic",
+    "params": {
+      "offline": true,
+      "temperature": 0
+    },
+    "seed": 0
+  },
+  "platform": {
+    "os": "Windows",
+    "python": "3.13.16",
+    "release": "11"
+  },
+  "run_id": "sample-tech-survey",
+  "schema_version": "1.0.0",
+  "schemas": {
+    "evidence": "1.0.0",
+    "run": "1.0.0",
+    "skill": "1.0.0",
+    "task": "1.0.0"
+  },
+  "task_id": "task-tech-survey-c29b790b"
+}

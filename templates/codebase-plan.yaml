@@ -1,0 +1,54 @@
+schema_version: "1.0.0"
+id: codebase-plan
+name: "{repo} 代码库改造计划"
+description: "理解代码库结构，制定带证据引用的渐进式改造计划、步骤清单与风险回滚说明。"
+goal: "理解 {repo} 的代码结构，制定可追溯证据的渐进式改造计划：{goal_detail}"
+inputs:
+  - name: repo
+    description: "目标代码库或模块名"
+    required: true
+  - name: goal_detail
+    description: "改造目标细节"
+    required: false
+    default: "降低耦合、补齐测试与配置外置"
+constraints:
+  - "只给出可回滚、可验证的小步改造，不做一次性大重写"
+  - "关键结论必须带引用，证据不足时进入 blocked"
+  - "每步改造都要有验收方式"
+steps:
+  - "扫描代码库结构与模块依赖，确认改造边界"
+  - "检索可复用的重构与迁移实践证据"
+  - "拆分渐进式改造步骤并标注风险与回滚点"
+  - "输出改造步骤清单与验收对照"
+checklist:
+  - "改造步骤可独立提交、可回滚"
+  - "每个关键判断有来源引用"
+  - "列出风险与回滚说明"
+evidence_required:
+  - "至少 2 条可回溯来源"
+  - "关键结论 100% 带引用"
+  - "标注风险与回滚点"
+skills_allowed:
+  - codebase-scan
+  - repo-patch-write
+  - doc-reader
+  - outline-writer
+  - fact-check
+  - local-corpus-search
+acceptance:
+  - id: citations
+    criterion: "关键结论 100% 带引用"
+    check: "citation_coverage >= 1.0 and findings_count >= 1"
+  - id: sources
+    criterion: "证据来源不少于 2 条"
+    check: "sources_count >= 2"
+  - id: steps
+    criterion: "输出包含改造步骤"
+    check: "'改造步骤' in output_text and steps_count >= 3"
+  - id: risk
+    criterion: "包含风险与回滚说明"
+    check: "'风险' in output_text"
+output_format: "markdown"
+sample_inputs:
+  repo: "单体 Flask 应用（src/flask_app）"
+  goal_detail: "拆分为可测试模块，迁移到 src 布局"

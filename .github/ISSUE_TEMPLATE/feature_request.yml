@@ -1,0 +1,53 @@
+name: Feature request
+description: Propose a new capability (template, skill, adapter, protocol field, metric).
+title: "feat: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Section 0 is a hard gate.** Before proposing a feature, search for existing projects that
+        already solve it and record the result below. See `docs/prior-art.md` for the process.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or impossible today? Who benefits?
+    validations:
+      required: true
+  - type: textarea
+    id: prior_art
+    attributes:
+      label: Prior-art search (required)
+      description: Queries you ran (CN + EN), top results with links, and why existing projects cannot simply be reused.
+      placeholder: |
+        Queries: ...
+        Top results:
+          - name — link — what it solves
+        Why not reuse: ...
+        Reuse/combination option: ...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Which part of the protocol does it touch (template / skill / evidence / state / run / reproduce / eval / docs)?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Including "do nothing" and "wrap an existing project".
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched CN + EN queries and updated docs/prior-art.md (or will in my PR).
+          required: true
+        - label: The proposal keeps runtime dependency-free (stdlib only).
+          required: true
+        - label: I understand schema/data format changes need a version bump and migration notes.
+          required: true

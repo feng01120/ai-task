@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_id": "ev-abc123",
+  "task_id": "task-fixture-0001",
+  "query": "fixture query",
+  "rewritten_queries": ["fixture query", "fixture query overview"],
+  "generated_at": "2026-12-26T00:00:00Z",
+  "config_hash": "deadbeef",
+  "sources": [
+    {
+      "id": "src-001",
+      "title": "Fixture source",
+      "url": "https://example.org/fixture",
+      "source_type": "local_corpus",
+      "publisher": "Example Publisher",
+      "published_at": "2026-01-01",
+      "retrieved_at": "2026-12-26T00:00:00Z",
+      "credibility": "high",
+      "snippet": "A short snippet from the fixture source.",
+      "hash": "0123456789abcdef"
+    }
+  ],
+  "findings": [
+    {
+      "id": "f-001",
+      "statement": "Fixture statement backed by src-001.",
+      "citations": ["src-001"],
+      "confidence": "high"
+    }
+  ],
+  "conflicts": [],
+  "unresolved": [],
+  "degradation": [
+    {"adapter": "external_http", "status": "skipped", "detail": "offline mode: external adapter disabled"}
+  ],
+  "stats": {
+    "queries": 2,
+    "raw_results": 1,
+    "deduplicated": 1,
+    "findings": 1,
+    "sources": 1,
+    "citation_coverage": 1.0,
+    "retrieval_calls": 1
+  }
+}

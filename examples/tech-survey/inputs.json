@@ -1,0 +1,4 @@
+{
+  "topic": "Python 打包与依赖管理（uv、pip、Poetry）",
+  "context": "本地优先、离线可复现、单人维护的 Python 项目"
+}

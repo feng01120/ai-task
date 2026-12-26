@@ -1,0 +1,31 @@
+# Schema registry for ai-task.
+# schema_version is defined per file; all four files move together.
+schema_version: "1.0.0"
+schemas:
+  - name: task
+    file: task.schema.json
+    title: task instance
+    produced_by: "ai-task start / template.instantiate"
+    validated_by: "schema.validate_named(doc, root, 'task')"
+    docs: docs/protocol.md#taskjson
+  - name: skill
+    file: skill.schema.json
+    title: skill definition
+    produced_by: "hand-written under skills/*.yaml"
+    validated_by: "ai-task skill validate"
+    docs: docs/skills.md
+  - name: evidence
+    file: evidence.schema.json
+    title: evidence pack
+    produced_by: "ai-task evidence build / evidence.build_evidence"
+    validated_by: "ai-task evidence validate"
+    docs: docs/protocol.md#evidencejson
+  - name: run
+    file: run.schema.json
+    title: run record
+    produced_by: "ai-task start, ai-task run *"
+    validated_by: "run.create_run"
+    docs: docs/protocol.md#runjson
+compatibility:
+  policy: "1.x is backward compatible; breaking changes bump the major version and are recorded in docs/migration.md and CHANGELOG.md."
+  fixtures: fixtures/schema/

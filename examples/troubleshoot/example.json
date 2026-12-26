@@ -1,0 +1,6 @@
+{
+  "template": "troubleshoot",
+  "name": "Nginx 502 Bad Gateway 排查",
+  "description": "针对 Nginx 返回 502 的故障现象检索证据，给出可验证的根因假设、排查步骤与未解决问题。",
+  "suggested_skills": ["log-triage", "local-corpus-search", "fact-check"]
+}

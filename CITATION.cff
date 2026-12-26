@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use ai-task in academic work or derived tools, please cite it as below."
+title: "ai-task: an evidence-first, offline-reproducible task framework for personal AI workflows"
+abstract: >-
+  ai-task turns an AI task into a checked, replayable pipeline: task templates,
+  cited evidence packs, deterministic skill routing with activation gates, an
+  explicit task state machine, run manifests, offline reproduction and an
+  evaluation harness. Pure Python standard library, no third-party runtime
+  dependencies.
+type: software
+version: 0.2.0
+date-released: 2026-12-26
+license: MIT
+keywords:
+  - evidence-first
+  - reproducibility
+  - skill-routing
+  - task-protocol
+  - local-first
+  - llm-evaluation
+authors:
+  - name: "ai-task contributors"
+references:
+  - type: software
+    title: "ai-task v0.2.0 release archive"
+    version: 0.2.0
+    license: MIT
+    notes: "Repository root of the ai-task project; schema version 1.0.0."

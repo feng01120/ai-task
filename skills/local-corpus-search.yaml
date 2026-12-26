@@ -1,0 +1,33 @@
+schema_version: "1.0.0"
+id: local-corpus-search
+name: "本地语料检索"
+version: "1.0.0"
+description: "从本地语料库按关键词检索证据与资料，返回可回溯的来源和引用片段"
+when_to_use:
+  - "本地语料检索"
+  - "查本地资料"
+  - "离线检索证据"
+  - "资料整理与来源回溯"
+when_not_to_use:
+  - "必须获取互联网实时行情"
+inputs:
+  - "task.goal"
+  - "fixtures/corpus"
+outputs:
+  - "evidence.sources"
+  - "evidence.findings"
+preconditions: []
+permissions:
+  - read
+  - local
+cost: "low"
+risk: "low"
+failure_modes:
+  - "语料中没有相关文档时 findings 为空，必须进入 blocked 而不是编造结论"
+  - "查询词过宽导致召回不相关的来源"
+examples:
+  positive:
+    - "从本地语料检索向量数据库对比资料"
+  negative:
+    - "查询今天实时汇率"
+adapter: "builtin"

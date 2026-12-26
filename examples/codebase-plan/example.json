@@ -1,0 +1,6 @@
+{
+  "template": "codebase-plan",
+  "name": "单体 Flask 应用模块化改造计划",
+  "description": "为单体 Flask 应用制定迁移到 src 布局、拆分可测试模块的渐进式改造计划，带风险与回滚说明。",
+  "suggested_skills": ["codebase-scan", "outline-writer", "fact-check"]
+}

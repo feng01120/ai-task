@@ -1,0 +1,48 @@
+name: New skill proposal
+description: Propose a new skill under skills/*.yaml.
+title: "skill: "
+labels: ["skill", "triage"]
+body:
+  - type: input
+    id: skill_id
+    attributes:
+      label: Proposed skill id
+      description: Lowercase letters, digits and dashes (pattern ^[a-z][a-z0-9-]{1,48}$).
+      placeholder: "my-skill"
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What does it do / when should it be used
+      description: Draft of description + when_to_use phrases (these double as routing triggers, so make them specific).
+    validations:
+      required: true
+  - type: textarea
+    id: triggers
+    attributes:
+      label: Triggers and anti-triggers
+      description: "when_to_use: ... | when_not_to_use: ..."
+    validations:
+      required: true
+  - type: textarea
+    id: cost_risk
+    attributes:
+      label: Preconditions, permissions, cost, risk
+      description: "preconditions (input:<name> / evidence_pack / always), permissions (read/local/network/write), cost & risk (low/medium/high)."
+    validations:
+      required: true
+  - type: textarea
+    id: failure_modes
+    attributes:
+      label: Failure modes and examples
+      description: At least one failure mode, one positive example and one negative example.
+    validations:
+      required: true
+  - type: textarea
+    id: prior_art
+    attributes:
+      label: Prior-art search (required)
+      description: Does an existing skill/project already cover this? Queries + links + why a new skill is still needed.
+    validations:
+      required: true

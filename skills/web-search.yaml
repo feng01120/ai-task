@@ -1,0 +1,31 @@
+schema_version: "1.0.0"
+id: web-search
+name: "外部联网检索"
+version: "1.0.0"
+description: "通过可配置的外部 HTTP 来源检索互联网上的最新资料，离线模式下被权限过滤"
+when_to_use:
+  - "联网检索最新资料"
+  - "外部来源搜索"
+  - "需要互联网上的最新信息"
+when_not_to_use:
+  - "完全离线模式"
+inputs:
+  - "task.goal"
+  - "config.external"
+outputs:
+  - "evidence.sources (external_http)"
+preconditions: []
+permissions:
+  - read
+  - network
+cost: "medium"
+risk: "low"
+failure_modes:
+  - "外部来源不可用时必须写入 degradation 降级说明"
+  - "离线模式未授权 network 权限，技能不可激活"
+examples:
+  positive:
+    - "联网检索 2026 年最新的 Python 版本说明"
+  negative:
+    - "只使用离线夹具即可回答的本地资料问题"
+adapter: "external_http"

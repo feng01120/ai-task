@@ -1,0 +1,4 @@
+{
+  "repo": "单体 Flask 应用（src/flask_app）",
+  "goal_detail": "拆分为可测试模块，迁移到 src 布局"
+}

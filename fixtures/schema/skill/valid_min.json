@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "id": "fixture-skill",
+  "name": "Fixture Skill",
+  "version": "1.0.0",
+  "description": "Does exactly one small deterministic thing.",
+  "when_to_use": ["when a fixture is needed"],
+  "when_not_to_use": ["when the real skill applies"],
+  "inputs": ["task"],
+  "outputs": ["note"],
+  "preconditions": ["input:topic"],
+  "permissions": ["read"],
+  "cost": "low",
+  "risk": "low",
+  "failure_modes": ["missing input:topic"],
+  "examples": {
+    "positive": ["build a fixture for the survey"],
+    "negative": ["summarise the quarterly report"]
+  },
+  "adapter": "builtin:noop"
+}

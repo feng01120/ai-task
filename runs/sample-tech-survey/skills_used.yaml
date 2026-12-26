@@ -1,0 +1,89 @@
+schema_version: "1.0.0"
+task_id: "task-tech-survey-c29b790b"
+generated_at: "2026-12-26T12:05:08Z"
+candidates:
+  - skill_id: "comparison-matrix"
+    name: "方案对比矩阵"
+    score: 17
+    matched_tokens:
+      - "与选"
+      - "个候"
+      - "候选"
+      - "型建"
+      - "对比"
+      - "建议"
+      - "整理"
+      - "方案"
+      - "案对"
+      - "比矩"
+      - "矩阵"
+      - "输出"
+      - "选型"
+      - "选方"
+    matched_phrases:
+      - "对比矩阵"
+    rationale: "触发短语: 对比矩阵 | 命中关键词: 与选, 个候, 候选, 型建, 对比, 建议, 整理, 方案, 案对, 比矩"
+    cost: "low"
+    risk: "low"
+    activatable: true
+  - skill_id: "local-corpus-search"
+    name: "本地语料检索"
+    score: 13
+    matched_tokens:
+      - "关键"
+      - "可回"
+      - "回溯"
+      - "地语"
+      - "引用"
+      - "整理"
+      - "本地"
+      - "来源"
+      - "检索"
+      - "的来"
+      - "离线"
+      - "证据"
+      - "语料"
+    matched_phrases: []
+    rationale: "命中关键词: 关键, 可回, 回溯, 地语, 引用, 整理, 本地, 来源, 检索, 的来"
+    cost: "low"
+    risk: "low"
+    activatable: true
+  - skill_id: "fact-check"
+    name: "事实与引用核查"
+    score: 11
+    matched_tokens:
+      - "关键"
+      - "冲突"
+      - "可回"
+      - "回溯"
+      - "对结"
+      - "引用"
+      - "效性"
+      - "时效"
+      - "来源"
+      - "结论"
+      - "键结"
+    matched_phrases: []
+    rationale: "命中关键词: 关键, 冲突, 可回, 回溯, 对结, 引用, 效性, 时效, 来源, 结论"
+    cost: "low"
+    risk: "low"
+    activatable: true
+selected:
+  - "comparison-matrix"
+  - "local-corpus-search"
+  - "fact-check"
+confirmed: true
+confirmed_by: "demo"
+override: false
+override_reason: ""
+high_risk_candidates: []
+high_risk_confirmed: false
+excluded:
+  - skill_id: "web-search"
+    reason: "permission: network"
+  - skill_id: "codebase-scan"
+    reason: "not listed in task.skills_allowed"
+  - skill_id: "log-triage"
+    reason: "not listed in task.skills_allowed"
+  - skill_id: "repo-patch-write"
+    reason: "not listed in task.skills_allowed"

@@ -1,0 +1,6 @@
+{
+  "template": "tech-survey",
+  "name": "Python 打包工具选型（uv / pip / Poetry）",
+  "description": "对比 uv、pip、Poetry 三种 Python 依赖管理与打包方案，输出带引用来源的对比矩阵与选型建议。",
+  "suggested_skills": ["comparison-matrix", "local-corpus-search", "fact-check"]
+}

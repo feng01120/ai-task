@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_id": "ev-abc123",
+  "task_id": "task-fixture-0001",
+  "query": "fixture query with an uncited finding",
+  "rewritten_queries": ["fixture query", "fixture query overview"],
+  "generated_at": "2026-12-26T00:00:00Z",
+  "config_hash": "deadbeef",
+  "sources": [],
+  "findings": [
+    {"id": "f-001", "statement": "Claim with no citation.", "citations": [], "confidence": "low"}
+  ],
+  "conflicts": [],
+  "unresolved": ["no source found"],
+  "degradation": [],
+  "stats": {
+    "queries": 2,
+    "raw_results": 0,
+    "deduplicated": 0,
+    "findings": 1,
+    "sources": 0,
+    "citation_coverage": 0.0,
+    "retrieval_calls": 1
+  }
+}

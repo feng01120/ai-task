@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13"]
+        include:
+          - os: windows-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Bootstrap check
+        run: python scripts/bootstrap.py
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Repository self-check (layout, fixtures, examples, sample run, eval gate)
+        run: python scripts/check.py
+
+      - name: Evaluation gate
+        run: python scripts/eval.py
+
+      - name: Release reproducibility (clean copy of the release)
+        run: python scripts/reproduce_release.py
+
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-py${{ matrix.python }}-${{ matrix.os }}
+          path: |
+            eval/report.json
+            eval/report.md
+          if-no-files-found: ignore

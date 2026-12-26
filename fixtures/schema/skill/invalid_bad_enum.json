@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "id": "fixture-skill",
+  "name": "Fixture Skill with invalid cost",
+  "version": "1.0.0",
+  "description": "Cost enum must be low, medium or high.",
+  "when_to_use": ["when a fixture is needed"],
+  "when_not_to_use": [],
+  "inputs": [],
+  "outputs": [],
+  "preconditions": ["always"],
+  "permissions": ["read"],
+  "cost": "free",
+  "risk": "low",
+  "failure_modes": ["none"],
+  "examples": {"positive": ["a"], "negative": ["b"]},
+  "adapter": "builtin:noop"
+}

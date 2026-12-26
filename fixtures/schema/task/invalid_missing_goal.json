@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "task-fixture-0001",
+  "template_id": "tech-survey",
+  "name": "Fixture task without goal",
+  "inputs": {},
+  "constraints": [],
+  "steps": ["Step one"],
+  "checklist": [],
+  "evidence_required": ["a source"],
+  "skills_allowed": [],
+  "acceptance": [{"id": "acc-1", "criterion": "at least one step"}],
+  "output_format": "markdown",
+  "status": "draft",
+  "created_at": "2026-12-26T00:00:00Z",
+  "updated_at": "2026-12-26T00:00:00Z",
+  "evidence_ref": null,
+  "run_id": null,
+  "blocked_reason": null
+}

@@ -1,0 +1,35 @@
+schema_version: "1.0.0"
+id: codebase-scan
+name: "代码库分析与改造计划"
+version: "1.0.0"
+description: "分析代码库结构与模块依赖，梳理技术债并输出渐进式改造步骤、风险与回滚说明"
+when_to_use:
+  - "分析代码库结构"
+  - "代码库改造计划"
+  - "重构与迁移改造步骤"
+  - "技术债清理改造清单"
+  - "模块依赖治理"
+when_not_to_use:
+  - "线上故障日志排查"
+inputs:
+  - "task.inputs.repo"
+  - "task.goal"
+outputs:
+  - "refactor plan"
+  - "risk and rollback notes"
+preconditions:
+  - "input:repo"
+permissions:
+  - read
+  - local
+cost: "medium"
+risk: "low"
+failure_modes:
+  - "缺少仓库访问时只能基于任务描述给出通用计划"
+  - "改造步骤粒度过大导致不可回滚"
+examples:
+  positive:
+    - "分析单体 Flask 应用代码库结构并制定模块化改造计划"
+  negative:
+    - "排查 Nginx 502 故障日志"
+adapter: "builtin"

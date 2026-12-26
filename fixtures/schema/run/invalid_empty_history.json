@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "fixture-run",
+  "task_id": "task-fixture-0001",
+  "template_id": "tech-survey",
+  "status": "draft",
+  "created_at": "2026-12-26T00:00:00Z",
+  "updated_at": "2026-12-26T00:00:00Z",
+  "state_history": [],
+  "evidence_ref": null,
+  "skills_used_ref": null,
+  "output_ref": null,
+  "acceptance_results": [],
+  "metrics": {
+    "rework_count": 0,
+    "retrieval_calls": 0,
+    "skill_candidates": 0,
+    "tokens": 0,
+    "cost_usd": 0.0
+  },
+  "blocked_reason": null
+}
