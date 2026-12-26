@@ -1,0 +1,20 @@
+schema_version: "1.0.0"
+skills:
+  - id: local-corpus-search
+    file: local-corpus-search.yaml
+  - id: web-search
+    file: web-search.yaml
+  - id: doc-reader
+    file: doc-reader.yaml
+  - id: codebase-scan
+    file: codebase-scan.yaml
+  - id: log-triage
+    file: log-triage.yaml
+  - id: comparison-matrix
+    file: comparison-matrix.yaml
+  - id: fact-check
+    file: fact-check.yaml
+  - id: outline-writer
+    file: outline-writer.yaml
+  - id: repo-patch-write
+    file: repo-patch-write.yaml

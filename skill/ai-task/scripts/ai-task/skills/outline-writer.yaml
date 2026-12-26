@@ -1,0 +1,31 @@
+schema_version: "1.0.0"
+id: outline-writer
+name: "结构化报告提纲"
+version: "1.0.0"
+description: "把调研、排查或改造结果整理成结构化报告、提纲与整改清单"
+when_to_use:
+  - "结构化报告提纲"
+  - "整理成报告或清单"
+  - "输出整改清单"
+  - "综述整理"
+when_not_to_use:
+  - "只需要原始日志输出"
+inputs:
+  - "task.goal"
+  - "evidence.findings"
+outputs:
+  - "report outline"
+preconditions: []
+permissions:
+  - read
+  - local
+cost: "low"
+risk: "low"
+failure_modes:
+  - "提纲空泛缺少可执行项"
+examples:
+  positive:
+    - "把排查结果整理成结构化报告提纲和整改清单"
+  negative:
+    - "直接查询数据库"
+adapter: "builtin"

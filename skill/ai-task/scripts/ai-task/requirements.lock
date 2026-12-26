@@ -1,0 +1,13 @@
+# ai-task requirements.lock
+#
+# The runtime and the test suite depend ONLY on the Python standard library.
+# Nothing needs to be pip-installed to run `python scripts/ai-task.py ...`,
+# `python -m unittest ...` or `python scripts/check.py`.
+#
+# This file records the interpreter used to produce eval/baseline.json and the
+# committed sample run under runs/.  It is hashed into every manifest.json
+# (manifest.dependency_lock) so a reproduced run can be traced back to it.
+#
+# format: <name>==<version>  (informational pins; no third-party packages)
+python==3.13.16
+stdlib-only==0

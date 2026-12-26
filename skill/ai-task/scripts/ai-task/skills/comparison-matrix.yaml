@@ -1,0 +1,31 @@
+schema_version: "1.0.0"
+id: comparison-matrix
+name: "方案对比矩阵"
+version: "1.0.0"
+description: "把多个候选方案按维度整理成对比矩阵，输出优缺点与选型建议"
+when_to_use:
+  - "多个候选方案对比"
+  - "方案对比与选型"
+  - "对比矩阵"
+  - "优缺点比较"
+when_not_to_use:
+  - "单一方案的故障排查"
+inputs:
+  - "task.goal"
+  - "evidence.sources"
+outputs:
+  - "comparison matrix"
+preconditions: []
+permissions:
+  - read
+  - local
+cost: "low"
+risk: "low"
+failure_modes:
+  - "维度不平衡或遗漏关键维度"
+examples:
+  positive:
+    - "对比 Milvus 与 Qdrant 的优缺点与适用场景"
+  negative:
+    - "排查连接被拒绝的原因"
+adapter: "builtin"

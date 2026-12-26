@@ -4,6 +4,21 @@ All notable changes to `ai-task` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Bundled Agent skill package under `skill/ai-task/`: `SKILL.md`, `references/workflow.md`,
+  `scripts/run_ai_task.py` and a self-contained offline runtime snapshot in
+  `scripts/ai-task/` (same v0.2.2 code, runnable from any working directory via
+  `AI_TASK_HOME`). The skill drives the external-output workflow (AI-written draft →
+  `run write-output` → `run complete` → `reproduce` 7 checks).
+- `scripts/sync_skill.py` (`--check` to verify drift) refreshes the skill runtime
+  snapshot from the repository; `scripts/check.py` adds `skill.runtime_sync` as its
+  10th check and `tests/test_skill_package.py` covers snapshot sync, SKILL.md
+  frontmatter and running the wrapper from an arbitrary directory (86 tests).
+- README author attribution `@烬羽鱼` and a "原版 CLI vs 常驻 Skill" section.
+
 ## [0.2.2] — 2026-12-26
 
 ### Fixed
@@ -139,6 +154,7 @@ First public, offline-reproducible release of the evidence-first task framework.
 
 - Initial prototype used during the design phase; superseded by 0.2.0.
 
+[Unreleased]: #unreleased
 [0.2.2]: #022--2026-12-26
 [0.2.1]: #021--2026-12-26
 [0.2.0]: #020--2026-12-26

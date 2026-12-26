@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "task-fixture-0001",
+  "template_id": "tech-survey",
+  "name": "Fixture task",
+  "goal": "Compare candidates with traceable evidence.",
+  "inputs": {"topic": "fixture topic"},
+  "constraints": ["offline only"],
+  "steps": ["Build an evidence pack", "Write the comparison"],
+  "checklist": ["every finding carries a citation"],
+  "evidence_required": ["at least one source per candidate"],
+  "skills_allowed": ["local-corpus-search", "comparison-matrix"],
+  "acceptance": [
+    {
+      "id": "acc-1",
+      "criterion": "citation coverage is 1.0",
+      "check": "citation_coverage >= 1.0"
+    }
+  ],
+  "output_format": "markdown",
+  "status": "draft",
+  "created_at": "2026-12-26T00:00:00Z",
+  "updated_at": "2026-12-26T00:00:00Z",
+  "evidence_ref": null,
+  "run_id": "fixture-run",
+  "blocked_reason": null
+}

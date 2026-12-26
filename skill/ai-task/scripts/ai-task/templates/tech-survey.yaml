@@ -1,0 +1,54 @@
+schema_version: "1.0.0"
+id: tech-survey
+name: "{topic} 技术调研与方案对比"
+description: "围绕一个技术主题检索证据，对比候选方案，并输出可追溯来源的选型结论。"
+goal: "调研并对比 {topic} 的候选方案，给出可追溯证据的选型结论"
+inputs:
+  - name: topic
+    description: "要调研的技术主题或候选方案"
+    required: true
+  - name: context
+    description: "使用场景或约束（可选）"
+    required: false
+    default: "本地部署、单人使用优先"
+constraints:
+  - "只使用证据包中的来源得出结论，关键结论必须带引用"
+  - "检索不可用时必须说明降级，不得静默失败或编造来源"
+  - "至少对比 2 个候选方案或 2 个来源"
+steps:
+  - "改写查询并检索本地语料（离线模式使用夹具）"
+  - "对结果去重并整理来源的可信度与时效性"
+  - "提取带引用的关键结论，标注冲突与未解决问题"
+  - "输出对比矩阵与选型建议"
+checklist:
+  - "每个结论都带 [src-xxx] 引用"
+  - "已列出冲突或未解决问题"
+  - "已给出对比矩阵"
+evidence_required:
+  - "至少 3 条可回溯来源"
+  - "关键结论 100% 带引用"
+  - "标明冲突与未解决问题"
+skills_allowed:
+  - local-corpus-search
+  - web-search
+  - doc-reader
+  - comparison-matrix
+  - fact-check
+  - outline-writer
+acceptance:
+  - id: citations
+    criterion: "关键结论 100% 带引用"
+    check: "citation_coverage >= 1.0 and findings_count >= 1"
+  - id: sources
+    criterion: "证据来源不少于 3 条"
+    check: "sources_count >= 3"
+  - id: matrix
+    criterion: "输出包含对比矩阵"
+    check: "'对比矩阵' in output_text"
+  - id: gaps
+    criterion: "列出未解决问题或冲突"
+    check: "unresolved_count + conflicts_count >= 1"
+output_format: "markdown"
+sample_inputs:
+  topic: "本地向量数据库方案（Milvus、Qdrant、pgvector）"
+  context: "单机部署、离线可用、Python 生态"

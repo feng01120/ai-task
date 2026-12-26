@@ -13,6 +13,7 @@ Exit code 0 when every check passes, 1 otherwise.  Pure standard library.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import sys
 import tempfile
@@ -158,6 +159,15 @@ def check_skills(c: Checker) -> None:
     c.expect("skills.validate", errors, f"{len(report)} skills")
 
 
+def check_skill(c: Checker) -> None:
+    spec = importlib.util.spec_from_file_location("ai_task_sync_skill", ROOT / "scripts" / "sync_skill.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)  # type: ignore[union-attr]
+    errors = module.check_sync(ROOT)
+    count = len(module.collect_dest(ROOT / "skill" / "ai-task" / "scripts" / "ai-task"))
+    c.expect("skill.runtime_sync", errors, f"skill package valid, {count} runtime files match repo")
+
+
 def check_examples(c: Checker) -> None:
     base = ROOT / "examples"
     errors: list[str] = []
@@ -275,6 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     check_fixtures(c)
     check_templates(c)
     check_skills(c)
+    check_skill(c)
     check_examples(c)
     check_runs(c)
     if not args.no_eval:

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "id": "fixture-skill",
+  "name": "Fixture Skill without failure modes",
+  "version": "1.0.0",
+  "description": "Every skill must document how it fails.",
+  "when_to_use": ["when a fixture is needed"],
+  "when_not_to_use": [],
+  "inputs": [],
+  "outputs": [],
+  "preconditions": ["unknown-precondition"],
+  "permissions": ["read"],
+  "cost": "low",
+  "risk": "low",
+  "examples": {"positive": ["a"], "negative": ["b"]},
+  "adapter": "builtin:noop"
+}

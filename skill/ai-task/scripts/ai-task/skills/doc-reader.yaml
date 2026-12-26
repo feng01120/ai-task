@@ -1,0 +1,31 @@
+schema_version: "1.0.0"
+id: doc-reader
+name: "文档阅读与要点提取"
+version: "1.0.0"
+description: "阅读长文档与资料，提取要点、最佳实践、迁移建议与结构化摘录"
+when_to_use:
+  - "阅读长文档提取要点"
+  - "资料阅读与摘录"
+  - "整理最佳实践资料"
+  - "迁移建议文档"
+when_not_to_use:
+  - "只需执行代码不需要理解文档"
+inputs:
+  - "task.goal"
+  - "evidence.sources"
+outputs:
+  - "structured notes"
+preconditions: []
+permissions:
+  - read
+  - local
+cost: "low"
+risk: "low"
+failure_modes:
+  - "文档过长被截断时遗漏关键约束"
+examples:
+  positive:
+    - "阅读 Python src 布局最佳实践文档并提取要点"
+  negative:
+    - "直接执行数据库迁移脚本"
+adapter: "builtin"

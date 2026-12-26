@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-task.local/schemas/skill.schema.json",
+  "title": "ai-task skill definition",
+  "description": "A declarative skill entry used by the deterministic router. Unknown extension fields belong under extensions.",
+  "schema_version": "1.0.0",
+  "compatibility": "1.x is backward compatible. Breaking changes bump the major version and must be described in docs/migration.md and CHANGELOG.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "id", "name", "version", "description", "when_to_use",
+    "when_not_to_use", "inputs", "outputs", "preconditions", "permissions",
+    "cost", "failure_modes", "examples", "adapter"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,48}$"},
+    "name": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "description": {"type": "string", "minLength": 1},
+    "when_to_use": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "when_not_to_use": {"type": "array", "items": {"type": "string"}},
+    "inputs": {"type": "array", "items": {"type": "string"}},
+    "outputs": {"type": "array", "items": {"type": "string"}},
+    "preconditions": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^(input:[A-Za-z0-9_.-]+|evidence_pack|always)$"}
+    },
+    "permissions": {"type": "array", "items": {"type": "string"}},
+    "cost": {"type": "string", "enum": ["low", "medium", "high"]},
+    "risk": {"type": "string", "enum": ["low", "medium", "high"]},
+    "failure_modes": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "examples": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["positive", "negative"],
+      "properties": {
+        "positive": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "negative": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "adapter": {"type": "string", "minLength": 1},
+    "extensions": {"type": "object"}
+  }
+}

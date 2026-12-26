@@ -1,0 +1,32 @@
+schema_version: "1.0.0"
+id: fact-check
+name: "事实与引用核查"
+version: "1.0.0"
+description: "核对关键结论与引用来源是否一致，检查引用可回溯性、时效性与冲突信息"
+when_to_use:
+  - "核对结论与引用"
+  - "引用可回溯性核查"
+  - "事实核查"
+  - "冲突信息核对"
+when_not_to_use:
+  - "没有引用来源的头脑风暴"
+inputs:
+  - "evidence.findings"
+  - "evidence.sources"
+outputs:
+  - "citation check report"
+preconditions:
+  - "evidence_pack"
+permissions:
+  - read
+  - local
+cost: "low"
+risk: "low"
+failure_modes:
+  - "来源不可回溯时未标出"
+examples:
+  positive:
+    - "核对调研结论的引用是否可回溯并标出冲突"
+  negative:
+    - "写一段无来源的产品文案"
+adapter: "builtin"

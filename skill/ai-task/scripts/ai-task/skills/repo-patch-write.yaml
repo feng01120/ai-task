@@ -1,0 +1,32 @@
+schema_version: "1.0.0"
+id: repo-patch-write
+name: "仓库改写执行（高风险）"
+version: "1.0.0"
+description: "修改仓库文件并应用改造补丁，直接写入工作区，属于高风险技能，禁止自动激活"
+when_to_use:
+  - "修改仓库文件"
+  - "应用改造补丁"
+  - "技术债清理改造执行"
+when_not_to_use:
+  - "只读分析阶段"
+inputs:
+  - "task.inputs.repo"
+outputs:
+  - "file patches"
+preconditions:
+  - "input:repo"
+permissions:
+  - read
+  - local
+  - write
+cost: "high"
+risk: "high"
+failure_modes:
+  - "未经人工确认自动改写仓库文件"
+  - "改动超出任务范围且不可回滚"
+examples:
+  positive:
+    - "按已确认的改造步骤批量修改仓库文件"
+  negative:
+    - "只输出改造计划而不改文件"
+adapter: "builtin"

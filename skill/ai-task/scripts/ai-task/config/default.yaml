@@ -1,0 +1,21 @@
+schema_version: "1.0.0"
+framework: ai-task
+notes: "Default configuration for offline, local-first operation. External retrieval is opt-in. State machine and routing rules live in code (state.py / skill.py), not here."
+retrieval:
+  top_k: 8
+  max_sources: 8
+  max_findings: 8
+  corpus_dir: "fixtures/corpus"
+relevance:
+  min_primary_overlap: 2
+  min_sources: 3
+local_files:
+  enabled: true
+  paths: []
+  max_file_bytes: 200000
+  max_files: 200
+  extensions: [".md", ".txt", ".py", ".yaml", ".yml", ".json", ".toml", ".rst", ".sh", ".cfg", ".ini", ".c", ".h", ".cpp", ".go", ".rs", ".js", ".ts", ".tsx", ".jsx", ".css", ".html"]
+external:
+  enabled: false
+  url: ""
+  timeout_seconds: 5

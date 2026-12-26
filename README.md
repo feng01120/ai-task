@@ -1,12 +1,39 @@
 # ai-task
 
-**证据优先、可离线复现的个人 AI 任务框架** —— 本地优先、单用户，纯 Python 标准库，零第三方依赖。
+> **作者 / Maintainer：@烬羽鱼** · GitHub [@feng01120](https://github.com/feng01120) · MIT License
+
+**证据优先、可离线复现的个人 AI 任务框架（原版 CLI + 常驻 Skill 版）** —— 本地优先、单用户，纯 Python 标准库，零第三方依赖。
 
 `ai-task` 把一次 AI 任务从「随手一句 prompt」变成一条**可检查、可复跑、可评测**的流水线：
 
 > 任务模板 → 证据包（来源 + 引用）→ 技能路由与激活 → 状态机执行 → 输出与验收 → 运行清单（manifest）→ 离线复现与评测回归
 
 它不替你调用大模型，也不假装自己是 agent 平台。它定义的是**协议与护栏**：一份任务必须长什么样、结论必须挂哪些证据、技能什么时候允许被激活、什么条件下才算 `done`、一次运行要留下哪些可复现的痕迹。
+
+---
+
+## 两个版本：原版 CLI 与常驻 Skill
+
+仓库同时提供同一套协议的两个形态，代码与版本保持一致：
+
+| 版本 | 位置 | 适合谁 / 怎么用 |
+|---|---|---|
+| **原版（CLI / 协议库）** | 仓库根：`scripts/ai-task.py`、`src/ai_task/`、`templates/`、`skills/` | 本地开发、脚本集成、评测与二次开发 |
+| **Skill 版（常驻技能包）** | `skill/ai-task/` | 直接装进 Agent / 豆包用户技能目录，用自然语言触发「用 ai-task 做…」 |
+
+Skill 版自带 `SKILL.md`、`references/workflow.md`、统一入口 `scripts/run_ai_task.py` 与内置离线运行时快照 `scripts/ai-task/`（纯标准库，不依赖本仓库所在路径）。安装：
+
+```bash
+# macOS / Linux：复制到当前环境的 workspace/.user_skills/（Doubao / Agent 用户技能目录）
+cp -r skill/ai-task "<workspace>/.user_skills/ai-task"
+python "<workspace>/.user_skills/ai-task/scripts/run_ai_task.py" --version
+```
+
+Windows PowerShell 用 `Copy-Item -Recurse skill\ai-task "<workspace>\.user_skills\ai-task"`。入口脚本在任意工作目录都能找到内置运行时（自动设置 `AI_TASK_HOME`），运行产物写到当前目录或 `--out` 指定位置。
+
+Skill 标准流程：建任务 → 建证据包 → 技能路由确认 → **AI 撰写带 `[src-xxx]` 引用的草稿** → `run write-output` 登记 → `run complete` 验收 → `reproduce` 离线复现（外部输出 7 项检查）。细节见 [`skill/ai-task/SKILL.md`](skill/ai-task/SKILL.md) 与 [`skill/ai-task/references/workflow.md`](skill/ai-task/references/workflow.md)。
+
+改完运行时代码后执行 `python scripts/sync_skill.py` 同步快照，`python scripts/sync_skill.py --check` 校验是否漂移；`scripts/check.py` 也会检查 `skill.runtime_sync`。
 
 ---
 
@@ -154,7 +181,8 @@ ai-task/
 ├── CHANGELOG.md / CITATION.cff / pyproject.toml / requirements.lock
 ├── Dockerfile / .dockerignore / .gitignore / .editorconfig
 ├── src/ai_task/            # 纯标准库实现（CLI、模板、证据、技能路由、状态机、run、复现、评测、mini YAML、schema 校验）
-├── scripts/                # ai-task.py、check.py、eval.py、reproduce.py、reproduce_release.py、build_fixtures.py
+├── scripts/                # ai-task.py、check.py、eval.py、reproduce.py、reproduce_release.py、build_fixtures.py、sync_skill.py
+├── skill/ai-task/          # 常驻 Skill 版：SKILL.md、references/workflow.md、scripts/run_ai_task.py + 内置运行时快照
 ├── schemas/                # task / skill / evidence / run 四类 JSON Schema + index.yaml
 ├── templates/              # tech-survey、codebase-plan、troubleshoot
 ├── skills/                 # 9 个技能定义 + index.yaml
@@ -164,7 +192,7 @@ ai-task/
 ├── runs/sample-tech-survey # 已提交的样例运行（可离线复现）
 ├── eval/                   # tasks.yaml（24 条）、baseline.json（阈值 + 确定性基线）；report.* 与 failures/ 运行时生成，不入库
 ├── docs/                   # 协议、适配器、技能、模板、复现、评测、迁移、兼容性、非目标、治理、FAQ、prior-art、quickstart
-├── tests/                  # 83 条 unittest
+├── tests/                  # 86 条 unittest
 └── .github/                # CI 工作流、Issue 模板、PR 模板
 ```
 
@@ -217,8 +245,8 @@ ai-task/
 提交前的四道闸，CI 与本地一致：
 
 ```bash
-python scripts/check.py                   # 布局 + schema 夹具 + 模板/技能/样例 + 样例运行复现 + 评测闸门 + 占位符扫描
-python -m unittest discover -s tests -t . -v  # 83 条单元测试
+python scripts/check.py                   # 布局 + schema 夹具 + 模板/技能/样例 + skill 同步 + 样例运行复现 + 评测闸门 + 占位符扫描
+python -m unittest discover -s tests -t . -v  # 86 条单元测试
 python scripts/eval.py                        # 评测闸门（写本地生成物 eval/report.*，已 gitignore）
 python scripts/reproduce_release.py           # 干净副本复现样例运行
 ```

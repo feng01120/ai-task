@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-task.local/schemas/evidence.schema.json",
+  "title": "ai-task evidence pack",
+  "description": "A traceable evidence pack: queries, sources, findings with citations, conflicts, unresolved questions and degradation notes.",
+  "schema_version": "1.0.0",
+  "compatibility": "1.x is backward compatible. Breaking changes bump the major version and must be described in docs/migration.md and CHANGELOG.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "evidence_id", "task_id", "query", "rewritten_queries",
+    "generated_at", "config_hash", "sources", "findings", "conflicts",
+    "unresolved", "degradation", "stats"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "evidence_id": {"type": "string", "pattern": "^ev-[a-z0-9]{6,16}$"},
+    "task_id": {"type": ["string", "null"]},
+    "query": {"type": "string", "minLength": 1},
+    "rewritten_queries": {
+      "type": "array", "minItems": 2,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "generated_at": {"type": "string", "format": "date-time"},
+    "config_hash": {"type": "string", "minLength": 4},
+    "retrieval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "local_files": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "title", "url", "source_type", "publisher", "published_at",
+          "retrieved_at", "credibility", "snippet", "hash"
+        ],
+        "properties": {
+          "id": {"type": "string", "pattern": "^src-\\d{3,}$"},
+          "title": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "format": "uri"},
+          "source_type": {"type": "string", "enum": ["local_corpus", "local_file", "external_http", "manual"]},
+          "publisher": {"type": "string"},
+          "published_at": {"type": ["string", "null"]},
+          "retrieved_at": {"type": "string", "format": "date-time"},
+          "credibility": {"type": "string", "enum": ["high", "medium", "low"]},
+          "snippet": {"type": "string"},
+          "hash": {"type": "string", "minLength": 8}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "statement", "citations", "confidence"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^f-\\d{3,}$"},
+          "statement": {"type": "string", "minLength": 1},
+          "citations": {
+            "type": "array", "minItems": 1,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "confidence": {"type": "string", "enum": ["high", "medium", "low"]}
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topic", "source_ids", "note"],
+        "properties": {
+          "topic": {"type": "string"},
+          "source_ids": {"type": "array", "items": {"type": "string"}},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "unresolved": {"type": "array", "items": {"type": "string"}},
+    "degradation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["adapter", "status", "detail"],
+        "properties": {
+          "adapter": {"type": "string"},
+          "status": {"type": "string", "enum": ["skipped", "disabled", "error"]},
+          "detail": {"type": "string"}
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "queries", "raw_results", "filtered_irrelevant", "deduplicated", "findings", "sources",
+        "citation_coverage", "retrieval_calls"
+      ],
+      "properties": {
+        "queries": {"type": "integer", "minimum": 0},
+        "raw_results": {"type": "integer", "minimum": 0},
+        "filtered_irrelevant": {"type": "integer", "minimum": 0},
+        "deduplicated": {"type": "integer", "minimum": 0},
+        "findings": {"type": "integer", "minimum": 0},
+        "sources": {"type": "integer", "minimum": 0},
+        "citation_coverage": {"type": "number", "minimum": 0, "maximum": 1},
+        "retrieval_calls": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

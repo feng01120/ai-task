@@ -1,0 +1,12 @@
+schema_version: "1.0.0"
+notes: "Deterministic query rewriting rules: the first matching rule expands the query; otherwise default_expansion is used."
+default_expansion: "overview 综述"
+rules:
+  - triggers: ["对比", "比较", "选型", "vs", "versus"]
+    expansion: "对比 比较 优缺点 选型 comparison"
+  - triggers: ["排查", "故障", "报错", "失败", "错误", "退出码"]
+    expansion: "排查 根因 日志 解决 troubleshoot"
+  - triggers: ["改造", "迁移", "重构", "代码库"]
+    expansion: "改造 迁移 重构 计划 refactor"
+  - triggers: ["整理", "资料", "调研"]
+    expansion: "资料 整理 调研 综述 overview"
