@@ -1,6 +1,6 @@
 # Evaluation report
 
-- generated_at: 2026-12-26T12:20:47Z
+- generated_at: 2026-12-26T12:21:06Z
 - gate_passed: **True**
 
 | metric | value | threshold | pass |
@@ -9,7 +9,7 @@
 | skill_top3_hit_rate | 1.0 | 0.8 | True |
 | citation_traceability_rate | 1.0 | 0.9 | True |
 | rework_rate | 0.0 | - | - |
-| avg_latency_ms | 7.34 | - | - |
+| avg_latency_ms | 6.89 | - | - |
 | tokens | 0 | - | - |
 | cost_usd | 0.0 | - | - |
 

@@ -1,11 +1,11 @@
-{"event": "run_created", "run_id": "sample-tech-survey", "task_id": "task-tech-survey-c29b790b", "template_id": "tech-survey", "ts": "2026-12-26T12:20:31Z"}
-{"event": "evidence_built", "evidence_id": "ev-a1da0407a91e", "stats": {"citation_coverage": 1.0, "deduplicated": 6, "filtered_irrelevant": 4, "findings": 8, "queries": 2, "raw_results": 16, "retrieval_calls": 2, "sources": 6}, "ts": "2026-12-26T12:20:31Z"}
-{"actor": "demo", "event": "transition", "from": "draft", "reason": "evidence built offline", "to": "evidence_ready", "ts": "2026-12-26T12:20:31Z"}
-{"candidates": ["comparison-matrix", "local-corpus-search", "fact-check"], "confirmed": true, "event": "skills_recorded", "selected": ["comparison-matrix", "local-corpus-search", "fact-check"], "ts": "2026-12-26T12:20:31Z"}
-{"actor": "demo", "event": "transition", "from": "evidence_ready", "reason": "skills confirmed by demo", "to": "skills_selected", "ts": "2026-12-26T12:20:31Z"}
-{"chars": 1693, "event": "output_written", "ts": "2026-12-26T12:20:31Z"}
-{"actor": "builtin-executor", "event": "transition", "from": "skills_selected", "reason": "offline deterministic executor", "to": "executing", "ts": "2026-12-26T12:20:31Z"}
-{"actor": "demo", "event": "transition", "from": "executing", "reason": "output ready for review", "to": "review", "ts": "2026-12-26T12:20:31Z"}
-{"actor": "demo", "event": "transition", "from": "review", "reason": "all acceptance checks passed", "to": "done", "ts": "2026-12-26T12:20:31Z"}
-{"event": "manifest_written", "ts": "2026-12-26T12:20:31Z"}
-{"event": "review_written", "improvement_items": 1, "ts": "2026-12-26T12:20:31Z"}
+{"event": "run_created", "run_id": "sample-tech-survey", "task_id": "task-tech-survey-c29b790b", "template_id": "tech-survey", "ts": "2026-12-26T12:21:05Z"}
+{"event": "evidence_built", "evidence_id": "ev-a1da0407a91e", "stats": {"citation_coverage": 1.0, "deduplicated": 6, "filtered_irrelevant": 4, "findings": 8, "queries": 2, "raw_results": 16, "retrieval_calls": 2, "sources": 6}, "ts": "2026-12-26T12:21:05Z"}
+{"actor": "demo", "event": "transition", "from": "draft", "reason": "evidence built offline", "to": "evidence_ready", "ts": "2026-12-26T12:21:05Z"}
+{"candidates": ["comparison-matrix", "local-corpus-search", "fact-check"], "confirmed": true, "event": "skills_recorded", "selected": ["comparison-matrix", "local-corpus-search", "fact-check"], "ts": "2026-12-26T12:21:05Z"}
+{"actor": "demo", "event": "transition", "from": "evidence_ready", "reason": "skills confirmed by demo", "to": "skills_selected", "ts": "2026-12-26T12:21:05Z"}
+{"chars": 1693, "event": "output_written", "ts": "2026-12-26T12:21:05Z"}
+{"actor": "builtin-executor", "event": "transition", "from": "skills_selected", "reason": "offline deterministic executor", "to": "executing", "ts": "2026-12-26T12:21:05Z"}
+{"actor": "demo", "event": "transition", "from": "executing", "reason": "output ready for review", "to": "review", "ts": "2026-12-26T12:21:05Z"}
+{"actor": "demo", "event": "transition", "from": "review", "reason": "all acceptance checks passed", "to": "done", "ts": "2026-12-26T12:21:05Z"}
+{"event": "manifest_written", "ts": "2026-12-26T12:21:06Z"}
+{"event": "review_written", "improvement_items": 1, "ts": "2026-12-26T12:21:06Z"}
