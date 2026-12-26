@@ -10,6 +10,7 @@ the corpus on every call, which is what keeps ``reproduce`` honest.
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -54,6 +55,8 @@ def load_config(root: os.PathLike | str) -> dict:
     rewrites = miniyaml.load_file(root / "config" / "rewrites.yaml") or {}
     return {
         "retrieval": default.get("retrieval") or {},
+        "relevance": default.get("relevance") or {},
+        "local_files": default.get("local_files") or {},
         "external": default.get("external") or {},
         "rewrites": rewrites,
     }
@@ -213,6 +216,218 @@ class ExternalHttpAdapter:
         return out
 
 
+class LocalFilesAdapter:
+    """Retrieval over explicit local text files inside the repository root.
+
+    Paths are repo-relative (or absolute paths inside the root) and every source
+    gets a stable ``repo://<relpath>`` URI plus a sha256 of the file text, so a
+    pack built from local files can still be rebuilt and compared offline.
+    """
+
+    name = "local_files"
+    source_type = "local_file"
+    SKIP_DIRS = frozenset({
+        ".git", "__pycache__", ".venv", "venv", "node_modules",
+        ".pytest_cache", ".mypy_cache", ".idea", ".vscode",
+    })
+
+    def __init__(
+        self,
+        root: os.PathLike | str,
+        paths: list[str],
+        max_file_bytes: int = 200000,
+        max_files: int = 200,
+        extensions: list[str] | None = None,
+    ):
+        self.root = Path(root).resolve()
+        self.paths = [_normalize_local_pattern(self.root, p) for p in paths]
+        self.max_file_bytes = int(max_file_bytes)
+        self.max_files = int(max_files)
+        self.extensions = {str(e).lower() for e in (extensions or [".md", ".txt", ".py", ".yaml", ".yml", ".json"])}
+        self.skipped: list[str] = []
+        self._files: list[tuple[str, str]] | None = None
+
+    def _collect(self) -> list[tuple[str, str]]:
+        if self._files is not None:
+            return self._files
+        files: list[tuple[str, str]] = []
+        seen: set[Path] = set()
+        for rel in self.paths:
+            path = (self.root / rel).resolve()
+            if not path.exists():
+                raise AdapterError(f"local file path not found: {rel}")
+            if path.is_file():
+                candidates = [path]
+            elif path.is_dir():
+                candidates = sorted((p for p in path.rglob("*") if p.is_file()), key=lambda p: p.as_posix())
+            else:
+                raise AdapterError(f"local file path is neither file nor directory: {rel}")
+            for candidate in candidates:
+                resolved = candidate.resolve()
+                try:
+                    rel_file = resolved.relative_to(self.root).as_posix()
+                except ValueError:
+                    continue
+                if resolved in seen:
+                    continue
+                if any(part in self.SKIP_DIRS or (part.startswith(".") and part not in (".", ".."))
+                       for part in Path(rel_file).parts[:-1]):
+                    continue
+                if path.is_dir() and candidate.suffix.lower() not in self.extensions:
+                    continue
+                if len(files) >= self.max_files:
+                    self.skipped.append(f"max_files={self.max_files} reached; remaining files ignored")
+                    break
+                try:
+                    size = resolved.stat().st_size
+                except OSError as exc:
+                    self.skipped.append(f"{rel_file}: stat failed ({exc})")
+                    continue
+                if size > self.max_file_bytes:
+                    self.skipped.append(f"{rel_file}: exceeds max_file_bytes={self.max_file_bytes}")
+                    continue
+                try:
+                    text = resolved.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    self.skipped.append(f"{rel_file}: not readable as UTF-8 text")
+                    continue
+                if not text.strip():
+                    continue
+                seen.add(resolved)
+                files.append((rel_file, text))
+            if len(files) >= self.max_files:
+                break
+        files.sort(key=lambda item: item[0])
+        self._files = files
+        return files
+
+    def search(self, query: str, top_k: int = 8) -> list[dict]:
+        q_tokens = token_set(query)
+        if not q_tokens:
+            return []
+        scored: list[tuple[int, str, str, set[str]]] = []
+        for rel_file, text in self._collect():
+            tokens = token_set(rel_file + "\n" + text)
+            overlap = q_tokens & tokens
+            if not overlap:
+                continue
+            title_overlap = q_tokens & token_set(rel_file)
+            score = len(overlap) + 2 * len(title_overlap)
+            scored.append((-score, rel_file, text, tokens))
+        scored.sort(key=lambda item: (item[0], item[1]))
+        results: list[dict] = []
+        for neg_score, rel_file, text, _tokens in scored[:top_k]:
+            results.append({
+                "title": rel_file,
+                "url": f"repo://{rel_file}",
+                "publisher": "local file",
+                "published_at": None,
+                "credibility": "high",
+                "text": text,
+                "claims": _extract_claims(text, q_tokens, rel_file=rel_file),
+                "topic": "local_file",
+                "stance": "neutral",
+                "score": -neg_score,
+                "source_type": self.source_type,
+            })
+        return results
+
+
+def _normalize_local_pattern(root: os.PathLike | str, raw: str) -> str:
+    root = Path(root).resolve()
+    text = str(raw).strip()
+    if not text:
+        raise AdapterError("local_files path is empty")
+    path = Path(text)
+    if path.is_absolute():
+        try:
+            rel = path.resolve().relative_to(root).as_posix()
+        except ValueError as exc:
+            raise AdapterError(f"local_files path is outside repo root: {raw}") from exc
+    else:
+        rel = Path(os.path.normpath(text)).as_posix()
+    if rel in (".", "") or rel.startswith("../") or rel == "..":
+        raise AdapterError(f"local_files path must stay inside repo root: {raw}")
+    return rel
+
+
+def _clean_claim_chunk(chunk: str) -> str:
+    chunk = re.sub(r"\s+", " ", chunk).strip()
+    if len(chunk) > 240:
+        chunk = chunk[:239].rstrip() + "…"
+    return chunk
+
+
+def _extract_claims(text: str, q_tokens: set[str], limit: int = 2, rel_file: str = "") -> list[str]:
+    """Pick up to ``limit`` query-relevant sentences from a local text file.
+
+    Python files prefer docstrings/comments over raw code lines; markdown and
+    other text files use content lines with headings/rules/code-ish arrays
+    skipped.
+    """
+    focus = (q_tokens - GENERIC_INPUT_TOKENS) or q_tokens
+    chunks: list[tuple[int, str]] = []
+    if rel_file.lower().endswith(".py"):
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            tree = None
+        if tree is not None:
+            nodes: list[ast.AST] = [tree]
+            nodes.extend(
+                n for n in ast.walk(tree)
+                if isinstance(n, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+            )
+            seen_nodes: list[tuple[int, str]] = []
+            for node in nodes:
+                doc = ast.get_docstring(node, clean=True)
+                if doc:
+                    seen_nodes.append((int(getattr(node, "lineno", 0)), doc))
+            for lineno, doc in sorted(seen_nodes, key=lambda item: item[0]):
+                for part in re.split(r"(?<=[。！？!?])\s*|(?<=\.)\s+", doc):
+                    part = _clean_claim_chunk(part)
+                    if len(part) >= 8:
+                        chunks.append((lineno, part))
+            for lineno, raw_line in enumerate(text.splitlines(), 1):
+                stripped = raw_line.strip()
+                if stripped.startswith("#") and len(stripped) > 3:
+                    comment = stripped.lstrip("#").strip()
+                    if len(comment) >= 8:
+                        chunks.append((lineno, _clean_claim_chunk(comment)))
+    if not chunks:
+        for lineno, raw in enumerate((text or "").splitlines()):
+            line = raw.strip()
+            if not line or line.startswith(("#", "```", "~~~", "<!--", "---", "===")):
+                continue
+            if re.fullmatch(r"[\s|:\-]+", line):
+                continue
+            if (line.count('"') >= 4 or line.count("'") >= 4) and "," in line:
+                continue
+            line = re.sub(r"^([-*+]|\d+[.)])\s+", "", line)
+            line = re.sub(r"^>\s*", "", line)
+            line = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", line)
+            line = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", line)
+            line = re.sub(r"`([^`]*)`", r"\1", line)
+            for part in re.split(r"(?<=[。！？!?])\s*", line):
+                part = _clean_claim_chunk(part)
+                if len(part) >= 8:
+                    chunks.append((lineno, part))
+    if not chunks:
+        return []
+    scored = [(len(focus & token_set(chunk)), lineno, chunk) for lineno, chunk in chunks]
+    ranked = sorted(scored, key=lambda item: (-item[0], item[1]))
+    out: list[str] = []
+    seen: set[str] = set()
+    for _score, _lineno, chunk in ranked:
+        if chunk in seen:
+            continue
+        seen.add(chunk)
+        out.append(chunk)
+        if len(out) >= limit:
+            break
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -255,23 +470,61 @@ def build_evidence(
     offline: bool = True,
     generated_at: str | None = None,
     extra_adapters: list[Any] | None = None,
+    local_files: list[str] | None = None,
 ) -> dict:
-    """Build an evidence pack dict for ``task`` (see evidence.schema.json)."""
+    """Build an evidence pack dict for ``task`` (see evidence.schema.json).
+
+    When ``local_files`` (or ``local_files.paths`` in config) is non-empty, the
+    fixture corpus is replaced by those repository files; otherwise the offline
+    fixture corpus is used as before.
+    """
     root = Path(root)
     cfg = load_config(root)
     rcfg = cfg["retrieval"]
+    relcfg = cfg["relevance"]
+    lfcfg = cfg["local_files"]
     top_k = int(rcfg.get("top_k", 8))
     max_sources = int(rcfg.get("max_sources", 8))
     max_findings = int(rcfg.get("max_findings", 8))
+    min_primary_overlap = max(1, int(relcfg.get("min_primary_overlap", 2)))
+    min_sources = max(0, int(relcfg.get("min_sources", 3)))
     corpus_dir = root / rcfg.get("corpus_dir", "fixtures/corpus")
 
-    docs = load_corpus(corpus_dir)
+    raw_local_paths: list[str] = []
+    if local_files is not None:
+        raw_local_paths = [str(p) for p in local_files if str(p).strip()]
+    elif lfcfg.get("enabled", True) and lfcfg.get("paths"):
+        raw_local_paths = [str(p) for p in (lfcfg.get("paths") or []) if str(p).strip()]
+
     query = str(task.get("goal", "")).strip()
     queries = rewrite_queries(query, cfg["rewrites"])
     now = generated_at or utc_now()
 
-    adapters: list[Any] = [LocalCorpusAdapter(docs)]
+    adapters: list[Any] = []
     degradation: list[dict] = []
+    docs: list[dict] = []
+    local_patterns: list[str] = []
+    if raw_local_paths:
+        for p in raw_local_paths:
+            try:
+                local_patterns.append(_normalize_local_pattern(root, p))
+            except AdapterError as exc:
+                degradation.append({
+                    "adapter": "local_files",
+                    "status": "error",
+                    "detail": f"{type(exc).__name__}: {exc}",
+                })
+        if local_patterns:
+            adapters.append(LocalFilesAdapter(
+                root,
+                local_patterns,
+                max_file_bytes=int(lfcfg.get("max_file_bytes", 200000)),
+                max_files=int(lfcfg.get("max_files", 200)),
+                extensions=lfcfg.get("extensions"),
+            ))
+    else:
+        docs = load_corpus(corpus_dir)
+        adapters.append(LocalCorpusAdapter(docs))
 
     ext = cfg.get("external") or {}
     if offline:
@@ -306,44 +559,83 @@ def build_evidence(
                     "status": "error",
                     "detail": f"{type(exc).__name__}: {exc}",
                 })
+        for note in getattr(adapter, "skipped", []) or []:
+            degradation.append({"adapter": adapter.name, "status": "skipped", "detail": str(note)})
+    # Deduplicate identical degradation notes (e.g. adapter error repeated per query).
+    seen_deg: set[tuple[str, str, str]] = set()
+    deduped_degradation: list[dict] = []
+    for d in degradation:
+        key = (str(d.get("adapter")), str(d.get("status")), str(d.get("detail")))
+        if key in seen_deg:
+            continue
+        seen_deg.add(key)
+        deduped_degradation.append(d)
+    degradation = deduped_degradation
 
-    # Deduplicate by normalised URL (falling back to text hash) -----------------
+    # Relevance gate ----------------------------------------------------------
+    # Strong relevance is measured against the primary input value (topic / repo
+    # / symptom): the result must overlap at least ``min_primary_overlap``
+    # non-generic input tokens (or all of them when fewer exist). Single-keyword
+    # matches no longer pass on their own. If fewer than ``min_sources`` strong
+    # candidates remain, the top weak candidates that still share at least one
+    # non-generic input token may be used to fill the floor; that fallback is
+    # recorded in ``unresolved`` instead of being silent.
     all_query_tokens = token_set(" ".join(queries))
-    # Relevance gate: a result must share at least one token with the task's own
-    # input values (topic / symptom / repo ...), not merely with generic template
-    # wording such as "对比" or "方案" that appears in almost every goal.  Without
-    # this gate an off-corpus topic still "finds" unrelated documents and dresses
-    # them up as evidence.
-    input_text = " ".join(str(v) for v in (task.get("inputs") or {}).values() if v is not None)
+    input_values = [str(v) for v in (task.get("inputs") or {}).values() if v is not None]
+    input_text = " ".join(input_values)
     raw_input_tokens = token_set(input_text)
     input_tokens = raw_input_tokens - GENERIC_INPUT_TOKENS
+    primary_text = input_values[0] if input_values else ""
+    primary_tokens = token_set(primary_text) - GENERIC_INPUT_TOKENS
+    if not primary_tokens:
+        primary_tokens = set(input_tokens)
+    gate_active = bool(primary_tokens)
+    required_overlap = min(min_primary_overlap, len(primary_tokens)) if gate_active else 0
+
     unique: dict[str, dict] = {}
     duplicates = 0
-    filtered_irrelevant = 0
     for adapter_name, _q, r in raw:
         key = normalize_url(str(r.get("url", ""))) or sha256_text(str(r.get("text", "")))[:16]
         tokens = _result_tokens(r)
         input_overlap = len(input_tokens & tokens) if input_tokens else 0
-        if raw_input_tokens and input_overlap == 0:
-            filtered_irrelevant += 1
-            continue
+        primary_overlap = len(primary_tokens & tokens) if gate_active else 0
         best_score = 2 * input_overlap + len(all_query_tokens & tokens)
+        strong = (not gate_active) or (primary_overlap >= required_overlap)
         if key in unique:
             duplicates += 1
             entry = unique[key]
             if best_score > entry["_score"]:
                 entry["_score"] = best_score
+            entry["_strong"] = entry["_strong"] or strong
+            entry["_primary_overlap"] = max(entry.get("_primary_overlap", 0), primary_overlap)
+            entry["_input_overlap"] = max(entry.get("_input_overlap", 0), input_overlap)
             continue
         item = dict(r)
         item["_adapter"] = adapter_name
         item["_score"] = best_score
         item["_tokens"] = tokens
+        item["_strong"] = strong
+        item["_primary_overlap"] = primary_overlap
+        item["_input_overlap"] = input_overlap
         unique[key] = item
 
-    ranked = sorted(
-        unique.values(),
-        key=lambda it: (-it["_score"], normalize_url(str(it.get("url", ""))), str(it.get("title", ""))),
-    )[:max_sources]
+    def _rank_key(it: dict) -> tuple:
+        return (-it["_score"], normalize_url(str(it.get("url", ""))), str(it.get("title", "")))
+
+    strong_items = sorted((it for it in unique.values() if it["_strong"]), key=_rank_key)
+    weak_items = sorted(
+        (it for it in unique.values() if not it["_strong"] and (not gate_active or it.get("_input_overlap", 0) >= 1)),
+        key=_rank_key,
+    )
+    ranked = strong_items[:max_sources]
+    weak_filled = 0
+    if gate_active and len(ranked) < min_sources:
+        need = max(0, min(min_sources, max_sources) - len(ranked))
+        fill = weak_items[:need]
+        ranked.extend(fill)
+        weak_filled = len(fill)
+    ranked = ranked[:max_sources]
+    filtered_irrelevant = max(0, len(unique) - len(ranked))
 
     sources: list[dict] = []
     for i, item in enumerate(ranked, 1):
@@ -399,12 +691,22 @@ def build_evidence(
     unresolved: list[str] = []
     if not findings:
         unresolved.append("未检索到可支持结论的证据")
+    if gate_active and weak_filled:
+        unresolved.append(
+            f"相关性不足：仅 {len(strong_items)} 条强相关来源（主输入词重叠≥{required_overlap}），"
+            f"已用 {weak_filled} 条低相关候选补齐至 {len(ranked)} 条"
+        )
+    elif gate_active and len(ranked) < min_sources:
+        unresolved.append(f"相关性不足：仅找到 {len(ranked)} 条来源（目标至少 {min_sources} 条）")
     for c in conflicts:
         unresolved.append(f"冲突未解决: {c['topic']}")
     for d in degradation:
         unresolved.append(f"{d['adapter']} 未提供结果（{d['status']}）")
     if offline:
-        unresolved.append("离线模式：结论仅基于本地语料夹具，未覆盖互联网最新信息")
+        if raw_local_paths:
+            unresolved.append("离线模式：结论仅基于本地文件，未覆盖互联网最新信息")
+        else:
+            unresolved.append("离线模式：结论仅基于本地语料夹具，未覆盖互联网最新信息")
 
     cited = sum(1 for f in findings if f.get("citations"))
     coverage = round(cited / len(findings), 4) if findings else 0.0
@@ -414,10 +716,13 @@ def build_evidence(
         "top_k": top_k,
         "max_sources": max_sources,
         "max_findings": max_findings,
+        "relevance": {"min_primary_overlap": min_primary_overlap, "min_sources": min_sources},
         "corpus_docs": [str(d["doc_id"]) for d in docs],
         "rewrite_rules": cfg["rewrites"],
         "adapters": [getattr(a, "name", type(a).__name__) for a in adapters],
     }
+    if local_patterns:
+        config_material["local_files"] = local_patterns
     config_hash = "sha256:" + hash_obj(config_material)[:16]
     evidence_id = "ev-" + hash_obj({
         "query": query,
@@ -449,12 +754,33 @@ def build_evidence(
             "retrieval_calls": retrieval_calls,
         },
     }
+    if local_patterns:
+        pack["retrieval"] = {"local_files": local_patterns}
     return pack
 
 
 # ---------------------------------------------------------------------------
 # Validation + rendering
 # ---------------------------------------------------------------------------
+
+_CITATION_REF_RE = re.compile(r"\[(src-\d{3,})\]")
+
+
+def check_output_citations(output_text: str, pack: dict) -> tuple[bool, str]:
+    """Check that an external (AI/human) output cites only known evidence sources.
+
+    Returns ``(ok, detail)``; every inline ``[src-xxx]`` must exist in the
+    stored pack and at least one citation is required.
+    """
+    known = {s["id"] for s in (pack.get("sources") or [])}
+    refs = _CITATION_REF_RE.findall(output_text or "")
+    if not refs:
+        return False, "no inline [src-xxx] citation found in output.md"
+    unknown = sorted({r for r in refs if r not in known})
+    if unknown:
+        return False, "unknown citation(s): " + ", ".join(unknown)
+    return True, f"{len(refs)} inline citation(s) resolve to stored evidence"
+
 
 def validate_evidence(pack: dict, root: os.PathLike | str) -> list[str]:
     errors = validate_named(pack, root, "evidence")

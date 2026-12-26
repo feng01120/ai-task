@@ -43,6 +43,10 @@
     "evidence_ref": {"type": ["string", "null"]},
     "skills_used_ref": {"type": ["string", "null"]},
     "output_ref": {"type": ["string", "null"]},
+    "output_mode": {
+      "type": ["string", "null"],
+      "enum": ["builtin", "external", null]
+    },
     "acceptance_results": {
       "type": "array",
       "items": {

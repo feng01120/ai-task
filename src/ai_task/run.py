@@ -24,7 +24,7 @@ from typing import Any
 
 from . import miniyaml, state, template
 from .errors import StateTransitionError
-from .evidence import validate_evidence
+from .evidence import check_output_citations, validate_evidence
 from .schema import validate_or_raise
 from .util import (
     find_repo_root,
@@ -274,6 +274,7 @@ def create_run(root: Path | str, template_id: str, inputs: dict, out_dir: Path |
         "evidence_ref": None,
         "skills_used_ref": None,
         "output_ref": None,
+        "output_mode": None,
         "acceptance_results": [],
         "metrics": {
             "rework_count": 0,
@@ -337,15 +338,18 @@ def record_skills(run_dir: Path | str, selection: dict) -> None:
     })
 
 
-def write_output(run_dir: Path | str, output_text: str) -> None:
+def write_output(run_dir: Path | str, output_text: str, mode: str = "builtin") -> None:
     run_dir = Path(run_dir)
     run, task = load_run(run_dir)
+    if mode not in ("builtin", "external"):
+        raise ValueError(f"unknown output mode: {mode!r}")
     now = utc_now()
     write_text(run_dir / "output.md", output_text)
     run["output_ref"] = "output.md"
+    run["output_mode"] = mode
     run["updated_at"] = now
     write_json(run_dir / "run.json", run)
-    append_log(run_dir, {"ts": now, "event": "output_written", "chars": len(output_text)})
+    append_log(run_dir, {"ts": now, "event": "output_written", "chars": len(output_text), "mode": mode})
 
 
 # ---------------------------------------------------------------------------
@@ -392,10 +396,22 @@ def _check_preconditions(run_dir: Path, root: Path, task: dict, to_state: str) -
         out = run_dir / "output.md"
         if not out.is_file() or not out.read_text(encoding="utf-8").strip():
             raise StateTransitionError("output.md missing or empty; write the output first")
+        meta = read_json(run_dir / "run.json") if (run_dir / "run.json").is_file() else {}
+        if meta.get("output_mode") == "external":
+            ev_path = run_dir / "evidence.json"
+            evidence = read_json(ev_path) if ev_path.is_file() else {}
+            ok, detail = check_output_citations(out.read_text(encoding="utf-8"), evidence)
+            if not ok:
+                raise StateTransitionError("external output citations invalid: " + detail)
     elif to_state == "done":
         ev_path = run_dir / "evidence.json"
         evidence = read_json(ev_path) if ev_path.is_file() else None
         out_text = (run_dir / "output.md").read_text(encoding="utf-8") if (run_dir / "output.md").is_file() else ""
+        meta = read_json(run_dir / "run.json") if (run_dir / "run.json").is_file() else {}
+        if meta.get("output_mode") == "external":
+            ok, detail = check_output_citations(out_text, evidence or {})
+            if not ok:
+                raise StateTransitionError("external output citations invalid: " + detail)
         results = evaluate_acceptance(task, evidence, out_text)
         if not all_acceptance_passed(results):
             failed = [f"{r['id']} ({r['criterion']})" for r in results if r.get("passed") is not True]
@@ -464,6 +480,10 @@ def complete_run(run_dir: Path | str, actor: str = "user",
     if not out_text.strip():
         raise StateTransitionError("output.md missing or empty; run `ai-task run execute` first")
 
+    if run.get("output_mode") == "external":
+        ok, detail = check_output_citations(out_text, evidence)
+        if not ok:
+            raise StateTransitionError("external output citations invalid: " + detail)
     results = evaluate_acceptance(task, evidence, out_text)
     run["acceptance_results"] = results
     write_json(run_dir / "run.json", run)
@@ -491,10 +511,36 @@ def execute_offline(run_dir: Path | str, root: Path | str | None = None) -> str:
         )
     ev = read_json(run_dir / "evidence.json")
     out_text = compose_output_md(task, ev)
-    write_output(run_dir, out_text)
+    write_output(run_dir, out_text, mode="builtin")
     transition(run_dir, "executing", actor="builtin-executor", reason="offline deterministic executor",
                root=root)
     return out_text
+
+
+def record_external_output(run_dir: Path | str, output_text: str, actor: str = "external",
+                           root: Path | str | None = None) -> dict:
+    """Record a human- or AI-written ``output.md`` and enter ``executing``.
+
+    Unlike ``execute_offline`` this does not compose or rewrite the text; it only
+    validates non-emptiness, stores the text with ``output_mode=external`` and
+    advances ``skills_selected -> executing`` (or replaces the output while a
+    rework is already in ``executing``).
+    """
+    run_dir = Path(run_dir)
+    root = Path(root) if root is not None else find_repo_root(run_dir)
+    if not str(output_text).strip():
+        raise StateTransitionError("external output is empty; write some content first")
+    run, _task = load_run(run_dir)
+    status = run["status"]
+    if status not in ("skills_selected", "executing"):
+        raise StateTransitionError(
+            f"write-output requires state skills_selected/executing, got {status!r}; "
+            "confirm skills first, or move review back to executing for rework"
+        )
+    write_output(run_dir, output_text, mode="external")
+    if status == "skills_selected":
+        return transition(run_dir, "executing", actor=actor, reason="external output recorded", root=root)
+    return load_run(run_dir)[0]
 
 
 # ---------------------------------------------------------------------------
@@ -545,6 +591,16 @@ def write_manifest(root: Path | str, run_dir: Path | str) -> dict:
         "rewrites": sha256_file(cfg_rewrites) if cfg_rewrites.is_file() else None,
     })[:16]
 
+    output_mode = run.get("output_mode") or "builtin"
+    if output_mode == "external":
+        model = {"id": "external-or-human", "params": {"offline": False}, "seed": None}
+    else:
+        model = {
+            "id": "offline-deterministic",
+            "params": {"temperature": 0, "offline": True},
+            "seed": 0,
+        }
+
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "run_id": run["run_id"],
@@ -562,11 +618,8 @@ def write_manifest(root: Path | str, run_dir: Path | str) -> dict:
             "sha256": sha256_file(root / "requirements.lock") if (root / "requirements.lock").is_file() else None,
             "note": "stdlib only: no third-party runtime dependencies",
         },
-        "model": {
-            "id": "offline-deterministic",
-            "params": {"temperature": 0, "offline": True},
-            "seed": 0,
-        },
+        "output_mode": output_mode,
+        "model": model,
         "hashes": {
             "template": sha256_file(tpl_path) if tpl_path.is_file() else None,
             "skill_index": sha256_file(root / "skills" / "index.yaml")

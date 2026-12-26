@@ -12,8 +12,6 @@
 - Milvus 本地部署通常依赖 Docker Compose，运维复杂度较高 [src-002]（置信度: high）
 - 小团队不建议在本地部署 Milvus，应优先考虑 Qdrant 或 pgvector [src-003]（置信度: medium）
 - 使用 Docker Compose 的单机 Milvus 本地部署同样稳定 [src-004]（置信度: medium）
-- Chroma 是面向原型验证的轻量向量数据库，适合本地实验 [src-005]（置信度: medium）
-- Chroma 在大规模生产场景下能力有限 [src-005]（置信度: medium）
 
 ## 对比矩阵
 
@@ -23,8 +21,6 @@
 | src-002 | Milvus 向量数据库架构与部署指南 | Example Docs | 2025-11-10 | high |
 | src-003 | 为什么小团队不建议本地部署 Milvus | Example Blog | 2025-10-05 | medium |
 | src-004 | 单机也能跑好 Milvus：本地部署实践 | Example Blog | 2025-11-01 | medium |
-| src-005 | Chroma 向量数据库快速上手 | Example Docs | 2025-08-15 | medium |
-| src-006 | pgvector：在 PostgreSQL 中做向量检索 | Example Docs | 2025-09-20 | high |
 
 ## 未解决问题
 
@@ -38,8 +34,6 @@
 - [src-002] Milvus 向量数据库架构与部署指南 — https://example.org/milvus-guide
 - [src-003] 为什么小团队不建议本地部署 Milvus — https://example.org/milvus-not-local
 - [src-004] 单机也能跑好 Milvus：本地部署实践 — https://example.org/milvus-local-ok
-- [src-005] Chroma 向量数据库快速上手 — https://example.org/chroma-quickstart
-- [src-006] pgvector：在 PostgreSQL 中做向量检索 — https://example.org/pgvector
 
 ## 验收对照
 

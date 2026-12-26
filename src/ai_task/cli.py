@@ -185,7 +185,7 @@ def cmd_skill_route(args: argparse.Namespace, root: Path) -> int:
 def cmd_evidence_build(args: argparse.Namespace, root: Path) -> int:
     run_dir = Path(args.run_dir)
     task = read_json(run_dir / "task.json")
-    pack = evidence_mod.build_evidence(task, root, offline=not args.online)
+    pack = evidence_mod.build_evidence(task, root, offline=not args.online, local_files=args.local_files)
     errs = evidence_mod.validate_evidence(pack, root)
     if errs:
         for e in errs:
@@ -257,6 +257,17 @@ def cmd_run_complete(args: argparse.Namespace, root: Path) -> int:
     run_dir = Path(args.run_dir)
     run = run_mod.complete_run(run_dir, actor="user", root=root)
     print(f"run {run['run_id']} completed (state: {run['status']})")
+    return 0
+
+
+def cmd_run_write_output(args: argparse.Namespace, root: Path) -> int:
+    run_dir = Path(args.run_dir)
+    if args.file == "-":
+        text = sys.stdin.read()
+    else:
+        text = Path(args.file).read_text(encoding="utf-8")
+    run = run_mod.record_external_output(run_dir, text, actor=args.actor, root=root)
+    print(f"output.md recorded ({len(text)} chars, mode=external); state: {run['status']}")
     return 0
 
 
@@ -371,6 +382,8 @@ def build_parser() -> argparse.ArgumentParser:
     eb = esub.add_parser("build", help="build an evidence pack for a run directory")
     eb.add_argument("run_dir")
     eb.add_argument("--online", action="store_true", help="allow the configured external adapter")
+    eb.add_argument("--local-files", nargs="+", default=None, metavar="PATH",
+                    help="repo-relative file/dir paths to use as evidence (replaces the fixture corpus)")
     eb.add_argument("--advance", action="store_true", help="advance state draft -> evidence_ready")
     eb.set_defaults(func=cmd_evidence_build)
     ev = esub.add_parser("validate")
@@ -401,6 +414,11 @@ def build_parser() -> argparse.ArgumentParser:
     rc = rsub.add_parser("complete", help="evaluate acceptance and close the run (state -> done)")
     rc.add_argument("run_dir")
     rc.set_defaults(func=cmd_run_complete)
+    rwo = rsub.add_parser("write-output", help="record an AI/human-written output.md (mode=external)")
+    rwo.add_argument("run_dir")
+    rwo.add_argument("--file", required=True, help="markdown file to record, or '-' for stdin")
+    rwo.add_argument("--actor", default="external", help="who wrote the output (default: external)")
+    rwo.set_defaults(func=cmd_run_write_output)
     rb = rsub.add_parser("block")
     rb.add_argument("run_dir")
     rb.add_argument("--reason", required=True)

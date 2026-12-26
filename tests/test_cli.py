@@ -115,6 +115,45 @@ class CliTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertIn("done", out)
 
+    def test_local_files_and_external_output_cli(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="ai-task-cli-ext-") as tmp:
+            run_dir = Path(tmp) / "local-ext-run"
+            inputs = '{"repo":"ai-task 证据与复现模块","goal_detail":"梳理 evidence.py 与 reproduce.py 的职责边界"}'
+            rc, out, _ = run_cli("start", "--template", "codebase-plan", "--input", inputs, "--out", str(run_dir))
+            self.assertEqual(rc, 0, out)
+
+            rc, out, _ = run_cli(
+                "evidence", "build", str(run_dir), "--advance",
+                "--local-files", "README.md", "src/ai_task/evidence.py",
+                "src/ai_task/reproduce.py", "docs/adapters.md",
+            )
+            self.assertEqual(rc, 0, out)
+            ev = read_json(run_dir / "evidence.json")
+            self.assertTrue(ev["sources"])
+            self.assertTrue(all(s["source_type"] == "local_file" for s in ev["sources"]))
+            self.assertEqual(ev["retrieval"]["local_files"][0], "README.md")
+
+            rc, out, _ = run_cli("skill", "route", str(run_dir), "--confirm")
+            self.assertEqual(rc, 0, out)
+
+            out_file = Path(tmp) / "ai-output.md"
+            out_file.write_text(
+                "# 外部输出\n\n## 改造步骤\n\n"
+                "1. 先拆边界 [src-001]\n2. 再补证据 [src-002]\n3. 最后复现 [src-003]\n\n"
+                "## 风险与回滚\n\n- 小步提交并保留回滚点 [src-001]\n",
+                encoding="utf-8",
+            )
+            rc, out, _ = run_cli("run", "write-output", str(run_dir), "--file", str(out_file))
+            self.assertEqual(rc, 0, out)
+            self.assertIn("mode=external", out)
+
+            rc, out, _ = run_cli("run", "complete", str(run_dir))
+            self.assertEqual(rc, 0, out)
+            rc, out, _ = run_cli("reproduce", str(run_dir))
+            self.assertEqual(rc, 0, out)
+            self.assertIn("output.citations", out)
+            self.assertNotIn("output.equal", out)
+
 
 if __name__ == "__main__":
     unittest.main()

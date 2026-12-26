@@ -99,7 +99,7 @@ def _fmt_ok(value: str, fmt: str) -> bool:
     if fmt == "date":
         return bool(_DATE_RE.match(value))
     if fmt == "uri":
-        return value.startswith("http://") or value.startswith("https://")
+        return value.startswith(("http://", "https://", "file://", "repo://"))
     return True
 
 

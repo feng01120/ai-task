@@ -73,6 +73,57 @@ class EvidenceTests(unittest.TestCase):
             pack["stats"]["filtered_irrelevant"] + pack["stats"]["deduplicated"] + pack["stats"]["sources"],
         )
 
+    def test_single_keyword_match_is_not_enough(self) -> None:
+        # A query about Python packaging used to pull in an unrelated vector-db
+        # comparison just because both mention "Python"/"本地".
+        task = sample_task("tech-survey", {
+            "topic": "Python 打包与依赖管理（uv、pip、Poetry）",
+            "context": "本地优先、离线可复现、单人维护的 Python 项目",
+        })
+        pack = evidence_mod.build_evidence(task, ROOT, offline=True)
+        self.assertEqual(evidence_mod.validate_evidence(pack, ROOT), [])
+        titles = " ".join(s["title"] for s in pack["sources"])
+        for off_topic in ("Milvus", "Qdrant", "pgvector"):
+            self.assertNotIn(off_topic, titles)
+        self.assertIn("uv", titles)
+        self.assertGreaterEqual(len(pack["sources"]), 3)
+
+    def test_weak_fill_is_recorded_in_unresolved(self) -> None:
+        task = sample_task("tech-survey", {"topic": "FastAPI 与 Flask", "context": "API 服务、异步场景"})
+        pack = evidence_mod.build_evidence(task, ROOT, offline=True)
+        self.assertEqual(evidence_mod.validate_evidence(pack, ROOT), [])
+        self.assertGreaterEqual(len(pack["sources"]), 3)
+        self.assertTrue(any("相关性不足" in u for u in pack["unresolved"]), pack["unresolved"])
+
+    def test_local_files_are_used_as_evidence(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory(prefix="tmp_local_", dir=ROOT) as tmp:
+            doc = Path(tmp) / "design.md"
+            doc.write_text(
+                "# 量子纠缠调度器\n\n"
+                "量子纠缠调度器由调度核心与执行器组成，模块边界清晰。\n"
+                "量子纠缠调度器通过配置外置管理参数，并保留回滚检查点。\n",
+                encoding="utf-8",
+            )
+            rel = Path(tmp).resolve().relative_to(ROOT).as_posix() + "/design.md"
+            task = sample_task("codebase-plan", {"repo": "量子纠缠调度器", "goal_detail": "梳理模块边界"})
+            pack = evidence_mod.build_evidence(task, ROOT, offline=True, local_files=[rel])
+            self.assertEqual(evidence_mod.validate_evidence(pack, ROOT), [])
+            self.assertEqual(pack.get("retrieval", {}).get("local_files"), [rel])
+            self.assertTrue(pack["sources"])
+            self.assertTrue(all(s["source_type"] == "local_file" for s in pack["sources"]))
+            self.assertTrue(all(s["url"].startswith("repo://") for s in pack["sources"]))
+            self.assertNotIn("example.org", " ".join(s["url"] for s in pack["sources"]))
+
+    def test_local_files_outside_root_is_degradation(self) -> None:
+        pack = evidence_mod.build_evidence(self.task, ROOT, offline=True, local_files=["../outside.md"])
+        self.assertEqual(pack["sources"], [])
+        self.assertNotIn("retrieval", pack)
+        self.assertTrue(any(d["adapter"] == "local_files" and d["status"] == "error"
+                            for d in pack["degradation"]), pack["degradation"])
+
     def test_off_topic_documents_are_filtered_out(self) -> None:
         task = sample_task("tech-survey", {
             "topic": "本地向量数据库方案（Milvus、Qdrant、pgvector）",

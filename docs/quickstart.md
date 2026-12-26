@@ -104,7 +104,27 @@ python scripts/ai-task.py start --template troubleshoot \
   --out /tmp/ai-task-trouble2
 ```
 
-## 4. 体验「证据优先」的拦截
+## 4. 用本地文件证据与 AI 写的输出
+
+默认离线检索的是 `fixtures/corpus` 夹具；对自己的仓库做任务时用 `--local-files`（路径必须在仓库根内，指定后不混入夹具语料）：
+
+```bash
+python scripts/ai-task.py start --template codebase-plan \
+  --input '{"repo": "ai-task 证据与复现模块", "goal_detail": "梳理 evidence.py 与 reproduce.py 的职责边界"}' \
+  --out /tmp/ai-task-local
+python scripts/ai-task.py evidence build /tmp/ai-task-local --advance \
+  --local-files README.md src/ai_task/evidence.py src/ai_task/reproduce.py docs/adapters.md
+python scripts/ai-task.py skill route /tmp/ai-task-local --confirm
+
+# 输出由 AI/人工撰写时，不用 `run execute`，改用 write-output 记录（mode=external）
+python scripts/ai-task.py run write-output /tmp/ai-task-local --file my-output.md --actor external-ai
+python scripts/ai-task.py run complete /tmp/ai-task-local
+python scripts/ai-task.py reproduce /tmp/ai-task-local
+```
+
+外部输出进入 `complete` 前会校验 `[src-xxx]` 引用：至少一条，且全部能对应存档证据包的来源；`reproduce` 不再重写输出原文，而是校验哈希、证据可重建、`output.citations` 与 `output.acceptance`。
+
+## 5. 体验「证据优先」的拦截
 
 想亲眼看到门禁生效，可以做两个小实验：
 
@@ -132,16 +152,16 @@ python scripts/ai-task.py run advance /tmp/ai-task-skip --to done
 **实验 C：高风险技能不会自动激活。** `repo-patch-write` 的 `risk` 是 `high`。即使它进入了候选，也需要
 `skill route ... --confirm --selected repo-patch-write --high-risk-confirm` 才会被选中；否则会被门禁挡掉。
 
-## 5. 跑评测与自检
+## 6. 跑评测与自检
 
 ```bash
 python scripts/eval.py                      # 24 条评测任务 + 阈值闸门（报告为本地生成物，已 gitignore）
 python scripts/check.py                     # 仓库全量自检
-python -m unittest discover -s tests -t .   # 74 条单元测试
+python -m unittest discover -s tests -t .   # 83 条单元测试
 python scripts/reproduce_release.py         # 干净副本复现样例运行
 ```
 
-## 6. 下一步
+## 7. 下一步
 
 - 想加自己的任务类型 → [`docs/templates.md`](templates.md)
 - 想加技能或调路由规则 → [`docs/skills.md`](skills.md)

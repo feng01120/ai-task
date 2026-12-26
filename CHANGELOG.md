@@ -4,7 +4,36 @@ All notable changes to `ai-task` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.1] — 2026-12-26
+
+### Added
+
+- **Stricter relevance gate.** `config/default.yaml` gains `relevance.min_primary_overlap`
+  (default 2) and `relevance.min_sources` (default 3). A source is *strongly* relevant
+  only when it shares at least `min_primary_overlap` non-boilerplate tokens with the
+  primary input field (`topic` / `repo` / `symptom`); weak candidates that share at least
+  one such token are used only to backfill up to `min_sources`, and that gap is written
+  into `unresolved` instead of passing silently. A single generic token hit no longer
+  admits off-topic sources (e.g. vector-database docs for a Python packaging survey).
+- **Local repository files as evidence sources.** `evidence build --local-files PATH ...`
+  (or `local_files.paths` in config) replaces the fixture corpus with `LocalFilesAdapter`:
+  files/directories inside the repository root, `source_type: "local_file"`,
+  `url: "repo://<relative-path>"`, claims extracted from docstrings/comments/Markdown/plain
+  text, skipped/out-of-root files recorded in `degradation`/`error`. The evidence pack
+  stores `retrieval.local_files` so `reproduce` rebuilds from the same paths; `uri`
+  validation now accepts `file://` and `repo://` in addition to `http(s)://`.
+- **External (AI / human) output mode.** `run write-output <run_dir> --file <md|->`
+  records an externally written `output.md` (`run.json.output_mode = "external"`, manifest
+  `model.id = "external-or-human"`). `run complete` (and `review`/`done` transitions)
+  require at least one inline `[src-xxx]` citation and require every cited id to exist in
+  the archived evidence pack. `reproduce` detects the mode and, for external outputs,
+  checks hashes + evidence rebuild + `output.citations` + `output.acceptance` (7 checks)
+  instead of re-synthesising the text with `output.equal` (builtin runs keep the original
+  6 checks unchanged).
+- New tests: `tests/test_local_external.py` (4), 4 relevance/local-file tests in
+  `tests/test_evidence.py`, and a local-files + external-output CLI round trip in
+  `tests/test_cli.py` (74 → 83 tests). Docs synced: `adapters.md`, `reproducibility.md`,
+  `protocol.md`, `quickstart.md`, `faq.md`, `README.md`.
 
 ### Fixed
 
@@ -19,9 +48,12 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - `evidence.stats.filtered_irrelevant` (new required field) makes the relevance
-  gate visible: number of raw results dropped for sharing no token with the task
-  inputs. Schema version stays `1.0.0`; the field is additive for generated packs
-  but required, so hand-written packs must include it.
+  gate visible: number of unique results that did not make it into `sources`
+  (below the strong-relevance threshold, left unselected after backfill, or cut by
+  `max_sources`), preserving
+  `raw_results == filtered_irrelevant + deduplicated + sources`. Schema version stays
+  `1.0.0`; the field is additive for generated packs but required, so hand-written
+  packs must include it.
 - `manifest.hashes.cache` renamed to `manifest.hashes.evidence_config` (it never
   was a cache hash).
 - Evaluation outputs are now local generated artifacts: `eval/report.json`,
@@ -95,6 +127,6 @@ First public, offline-reproducible release of the evidence-first task framework.
 
 - Initial prototype used during the design phase; superseded by 0.2.0.
 
-[Unreleased]: #unreleased
+[0.2.1]: #021--2026-12-26
 [0.2.0]: #020--2026-12-26
 [0.1.0]: #010--internal-prototype

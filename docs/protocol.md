@@ -49,23 +49,24 @@
 
 - **每个 finding 至少 1 条 citation，且引用的 `src-xxx` 必须存在于 `sources`**；
 - `stats.citation_coverage` 必须等于「带有效引用的 findings / findings 总数」（无 findings 时为 `0.0`），否则 `validate_evidence` 报错；
-- 每个 source 的 `url` 必须是 `http://` 或 `https://` 开头（`uri` 格式），并带 `hash`（`sha256:<正文 sha256>`）；
+- 每个 source 的 `url` 必须是 `http://`、`https://`、`file://` 或 `repo://` 开头（`uri` 格式），并带 `hash`（`sha256:<正文 sha256>`）；本地文件证据使用稳定的相对 URI `repo://<仓库相对路径>`；
 - 检索失败、禁用、离线跳过都进 `degradation[]`（`status ∈ skipped | disabled | error`），不静默吞掉；
 - 同一 `topic` 下同时出现 `supports` 与 `opposes` 的来源时写入 `conflicts[]`，并在 `unresolved[]` 里追加「冲突未解决」；
 - `evidence_id = "ev-" + hash(query, source hashes, findings)[:12]`，确定性；
-- `config_hash = "sha256:" + hash(offline, top_k, max_sources, max_findings, corpus 文档 id 列表, rewrite 规则, adapters)[:16]`。
+- `config_hash = "sha256:" + hash(offline, top_k, max_sources, max_findings, relevance 设置, corpus 文档 id 列表, local_files 路径（如有）, rewrite 规则, adapters)[:16]`。
 
 字段速览：
 
 | 字段 | 说明 |
 |---|---|
 | `query` / `rewritten_queries` | 原查询 = 任务 `goal`；改写查询至少 2 条（`config/rewrites.yaml`） |
-| `sources[]` | `id`(`src-001`…)、`title`、`url`、`source_type`(`local_corpus`/`external_http`/`manual`)、`publisher`、`published_at`、`retrieved_at`、`credibility`(`high`/`medium`/`low`)、`snippet`、`hash` |
+| `sources[]` | `id`(`src-001`…)、`title`、`url`、`source_type`(`local_corpus`/`local_file`/`external_http`/`manual`)、`publisher`、`published_at`、`retrieved_at`、`credibility`(`high`/`medium`/`low`)、`snippet`、`hash` |
 | `findings[]` | `id`(`f-001`…)、`statement`、`citations[]`、`confidence` |
 | `conflicts[]` | `topic`、`source_ids[]`、`note` |
-| `unresolved[]` | 未解决问题（无 findings、冲突、降级、离线说明） |
+| `unresolved[]` | 未解决问题（无 findings、相关性不足补齐说明、冲突、降级、离线说明） |
 | `degradation[]` | `adapter`、`status`、`detail` |
-| `stats` | `queries`、`raw_results`、`filtered_irrelevant`（被相关性门控丢弃数）、`deduplicated`、`findings`、`sources`、`citation_coverage`、`retrieval_calls` |
+| `stats` | `queries`、`raw_results`、`filtered_irrelevant`（未入选候选数：低相关、补齐后剩余或超出 `max_sources`）、`deduplicated`、`findings`、`sources`、`citation_coverage`、`retrieval_calls` |
+| `retrieval`（可选） | 本地文件证据的 `local_files[]` 路径，供 `reproduce` 重建证据包 |
 | `config_hash` / `generated_at` / `task_id` / `evidence_id` / `schema_version` | 元数据 |
 
 ## 4. skills_used.yaml
@@ -101,7 +102,7 @@ excluded:
 
 ## 5. run.json 与状态机
 
-`run.json` 关键字段：`run_id`、`task_id`、`template_id`、`status`、`state_history[]`、`acceptance_results[]`、`metrics{rework_count, retrieval_calls, skill_candidates, tokens, cost_usd}`、`blocked_reason`。
+`run.json` 关键字段：`run_id`、`task_id`、`template_id`、`status`、`state_history[]`、`acceptance_results[]`、`output_mode`（`builtin` 内置执行器 / `external` AI 或人工写入 / 初始 `null`）、`metrics{rework_count, retrieval_calls, skill_candidates, tokens, cost_usd}`、`blocked_reason`。外部输出用 `run write-output <run_dir> --file <md>` 记录：要求状态为 `skills_selected`（或返工时的 `executing`），写入后若从 `skills_selected` 进入 `executing`；`run complete` 与 `reproduce` 都会校验其 `[src-xxx]` 引用只能来自存档证据包且至少有一条。
 
 ### 5.1 状态与迁移
 

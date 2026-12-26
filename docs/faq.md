@@ -44,7 +44,7 @@ Spec Kit/OpenSpec 解决「先把 spec 写清楚」；`ai-task` 在此之上要�
 二元组无需词典、确定性好、对中英混排够用；语义检索（向量）需要模型与索引，与离线/零依赖/可复现的目标冲突。作为对比基线，本文档 `docs/evaluations.md` §7 诚实列出了词面路由的局限。未来若要加，必须保持确定性与 eval 可回归。
 
 **Q14. 为什么 `reproduce` 有时报 `output.equal` 失败，但哈希都对？**
-见 `docs/reproducibility.md` §5：如果你手工改写了 `output.md`，或者改了输出合成逻辑，就会出现「哈希是旧的/内容与重建不同」。前者请重新走完流程生成新 manifest；后者请 `demo --force` 重新生成样例运行。
+见 `docs/reproducibility.md` §5：内置执行器输出与重建逻辑不一致（改了 `compose_output_md`/模板），或内置 `output.md` 被手工改写，会出现「哈希是旧的/内容与重建不同」。前者请 `demo --force` 重新生成样例运行；如果输出本来就是 AI/人工写的，改用 `run write-output <run_dir> --file <md>` 记录（`output_mode=external`），此时 `reproduce` 检查 `output.citations` 与 `output.acceptance`，不再要求能重新合成原文。
 
 **Q15. 能把 `runs/` 提交到 Git 吗？**
 可以，样例运行 `runs/sample-tech-survey` 就是提交的（纯文本）。个人隐私/敏感数据不要放进 `inputs` 或语料——它们会被写入 `task.json`、`evidence.json`、`output.md` 与 manifest 哈希。

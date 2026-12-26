@@ -15,7 +15,8 @@
 | `schemas` | 四类文档 schema 版本的快照（当前均为 `1.0.0`） |
 | `platform` | `os`（`platform.system()`）、`release`、`python`（如 `3.13.16`）——只做记录，不参与判定 |
 | `dependency_lock` | `file: "requirements.lock"`、`sha256`（文件存在时的哈希，否则 `null`）、`note`（纯标准库说明） |
-| `model` | 内置离线执行器的标识：`id: "offline-deterministic"`、`params: {temperature: 0, offline: true}`、`seed: 0` |
+| `output_mode` | `builtin`（内置确定性执行器）或 `external`（AI/人工写入的 `output.md`） |
+| `model` | 内置输出：`id: "offline-deterministic"`、`params: {temperature: 0, offline: true}`、`seed: 0`；外部输出：`id: "external-or-human"`、`params: {offline: false}`、`seed: null` |
 | `hashes.template` | `templates/<template_id>.yaml` 的 sha256 |
 | `hashes.skill_index` | `skills/index.yaml` 的 sha256 |
 | `hashes.skills_used` | 本次运行 `skills_used.yaml` 的 sha256 |
@@ -27,7 +28,7 @@
 | `execution_time_utc` | 写入时刻（UTC） |
 | `metrics` | `duration_ms`、`tokens`、`cost_usd`、`retrieval_calls`、`skill_candidates`、`rework_count` |
 
-## 2. `reproduce` 的 6 项检查
+## 2. `reproduce` 的检查项
 
 `python scripts/reproduce.py <run_id|run_dir>`（等价 `python scripts/ai-task.py reproduce ...`）输出每项 PASS/FAIL：
 
@@ -36,10 +37,13 @@
 | 1 | `manifest_hash.input` | `sha256(run_dir/task.json)` 与 `manifest.hashes.input` 一致 |
 | 2 | `manifest_hash.evidence` | `sha256(run_dir/evidence.json)` 与 `manifest.hashes.evidence` 一致 |
 | 3 | `manifest_hash.output` | `sha256(run_dir/output.md)` 与 `manifest.hashes.output` 一致 |
-| 4 | `evidence.normalized_equal` | 以离线模式重建证据包（每次都从语料重建，没有缓存），去掉时间类易变字段后与存档 `evidence.json` 规范 JSON 完全一致 |
-| 5 | `output.equal` | 用任务 + 重建证据包重新合成输出，与存档 `output.md` **去掉末尾 `## 验收对照` 段落之后**逐字符一致（验收表是 `done` 时追加的） |
+| 4 | `evidence.normalized_equal` | 以离线模式重建证据包（每次都从语料/`retrieval.local_files` 重建，没有缓存），去掉时间类易变字段后与存档 `evidence.json` 规范 JSON 完全一致 |
+| 5a | `output.equal`（内置输出） | 用任务 + 重建证据包重新合成输出，与存档 `output.md` **去掉末尾 `## 验收对照` 段落之后**逐字符一致（验收表是 `done` 时追加的） |
+| 5b | `output.citations`（外部输出） | AI/人工用 `run write-output --file ...` 写入的 `output.md` 无法离线重新生成，改为检查其中每个 `[src-xxx]` 都存在于存档证据包的来源中，且至少有一条引用 |
+| 5c | `output.acceptance`（外部输出） | 用任务验收表达式重新评估存档 `output.md`，仍全部 PASS |
 | 6 | `evidence.valid` | 存档证据包仍通过 `validate_evidence`（schema + 引用完整性 + coverage 一致性） |
 
+因此内置输出运行是 6 项检查，外部输出运行是 7 项检查（无 `output.equal`，增加 `output.citations` 与 `output.acceptance`）。
 易变字段清单见 `util.VOLATILE_TIME_KEYS`（`generated_at`、`retrieved_at`、`created_at`、`updated_at`、`timestamp`、`at`、`duration_ms`、`execution_time_utc` 等）。
 任何一项 FAIL 都会打印 `diff:` 并以退出码 1 结束；全部 PASS 打印 `reproduce OK: <run_id>`。
 
@@ -49,7 +53,7 @@
 
 1. 把发布所需部分（`src/`、`schemas/`、`templates/`、`skills/`、`config/`、`fixtures/`、`runs/`、`scripts/`、`requirements.lock`）复制到一个临时目录（不含 `.git`、缓存、临时文件）；
 2. 在**这个干净副本里**对 `runs/` 下每个运行目录执行 `reproduce_run`；
-3. 报告 `PASS <run>: 6/6 checks` 或失败详情，全部通过退出 0。
+3. 报告 `PASS <run>: N/N checks`（内置输出 6 项，外部输出 7 项）或失败详情，全部通过退出 0。
 
 选项：`--run <name>` 只验一个；`--json` 输出机器可读结果；`--keep` 保留临时副本路径便于检查。
 
@@ -81,7 +85,8 @@ python -m unittest discover -s tests -t .  # test_sample_run_reproduces_offline 
 - `manifest.platform`（OS/Python 小版本）、`manifest.git_commit`（提交变化）、`manifest.framework.version`；
 - `eval/report.{json,md}` 为本地生成物（不入库），其中 `avg_latency_ms` 与单任务 `latency_ms` 随机器负载变化；`eval/baseline.json` 只记录确定性指标；
 - 在线模式（`--online`）：外部来源的内容、排序、可用性都不由本项目控制；离线 `reproduce` 只重建本地部分，若存档包含 `external_http` 来源，第 4 项通常会失败——这是提醒你「在线结果不可离线复现」；
-- 人工改写的 `output.md`：若你把离线执行器输出替换成模型撰写的内容，`output.equal` 会失败；此时 `reproduce` 的定位是「存档哈希未被动过 + 证据可重建」，而不是「内容可重写」。
+- 外部（AI/人工）写入的 `output.md`：用 `python scripts/ai-task.py run write-output <run_dir> --file <md>` 记录后，`run.json` 的 `output_mode=external`、manifest 的 `model.id=external-or-human`。此时 `reproduce` 不再比较 `output.equal`，而是校验存档哈希、证据可重建、输出内引用可追溯（`output.citations`）与验收仍通过（`output.acceptance`）；模型原文本身不会被离线重写；
+- 本地文件证据（`--local-files`）：`evidence.retrieval.local_files` 随证据包入库，`reproduce` 用同一组路径重建；仓库文件内容变化会被检测为 `evidence.normalized_equal` 失败。注意本地文件必须是发布副本中存在的路径（`reproduce_release.py` 只复制发布所需目录，运行目录之外的仓库文件不会被复制）。
 
 ## 6. 常见复现失败与处理
 
@@ -89,7 +94,9 @@ python -m unittest discover -s tests -t .  # test_sample_run_reproduces_offline 
 |---|---|---|
 | `manifest_hash.*` 失败 | 运行目录里的文件在 `done` 之后被编辑过 | 若是有意修改（如人工润色 `output.md`），请重新走完流程生成新的 manifest；否则 `git checkout` 还原 |
 | `evidence.normalized_equal` 失败 | 改了 `evidence.py` / `config/*.yaml` / `fixtures/corpus/` / 模板 / 技能（影响任务文本） | 确认改动符合预期后重新 `demo --force`（或重跑对应运行），并提交新的样例运行 |
-| `output.equal` 失败（但哈希通过） | `run.compose_output_md` 或模板 `acceptance` 变了，或 `output.md` 被部分改写 | 同上；若为人工改写，请知悉这是预期行为（见 §5） |
+| `output.equal` 失败（但哈希通过） | `run.compose_output_md` 或模板 `acceptance` 变了，或内置 `output.md` 被部分改写 | 同上；若你要用 AI/人工写输出，改用 `run write-output --file ...` 走外部输出模式（见 §5） |
+| `output.citations` 失败（外部输出） | 输出缺 `[src-xxx]` 引用，或引用了证据包里不存在的来源 | 在 `output.md` 中为关键结论补上证据包来源引用后重新 `run complete`；引用造假在 `complete` 阶段也会被拒绝 |
+| `output.acceptance` 失败（外部输出） | `output.md` 缺少模板要求的段落/条件（如对比矩阵、改造步骤、风险） | 补齐输出后重新 `run complete` |
 | `evidence.valid` 失败 | 存档证据包被编辑成不符合 schema 或 coverage 不一致 | 还原文件；若是 schema 升级，按 `docs/migration.md` 走版本流程 |
 | `git_commit` 是 `unknown` | 仓库尚未 `git init`，或环境里没有 `git` | 在仓库根 `git init && git add . && git commit`（manifest 只记录，不参与判定） |
 | `dependency_lock.sha256` 是 `null` | 缺少 `requirements.lock` | 恢复该文件（纯标准库锁文件，内容见仓库根） |

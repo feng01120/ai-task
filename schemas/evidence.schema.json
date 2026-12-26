@@ -23,6 +23,16 @@
     },
     "generated_at": {"type": "string", "format": "date-time"},
     "config_hash": {"type": "string", "minLength": 4},
+    "retrieval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "local_files": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
     "sources": {
       "type": "array",
       "items": {
@@ -36,7 +46,7 @@
           "id": {"type": "string", "pattern": "^src-\\d{3,}$"},
           "title": {"type": "string", "minLength": 1},
           "url": {"type": "string", "format": "uri"},
-          "source_type": {"type": "string", "enum": ["local_corpus", "external_http", "manual"]},
+          "source_type": {"type": "string", "enum": ["local_corpus", "local_file", "external_http", "manual"]},
           "publisher": {"type": "string"},
           "published_at": {"type": ["string", "null"]},
           "retrieved_at": {"type": "string", "format": "date-time"},

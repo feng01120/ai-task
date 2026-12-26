@@ -42,7 +42,7 @@ python scripts/eval.py
 # 4) 一键自检（布局、schema 夹具、模板、技能、样例、样例运行复现、评测闸门、占位符扫描）
 python scripts/check.py
 
-# 5) 单元测试（74 条，stdlib unittest）
+# 5) 单元测试（83 条，stdlib unittest）
 python -m unittest discover -s tests -t . -v
 ```
 
@@ -70,15 +70,16 @@ python scripts/ai-task.py reproduce /tmp/ai-task-demo
 | `template list / validate / show <id>` | 任务模板列表、校验、查看 |
 | `skill list / validate` | 技能索引列表、校验 |
 | `skill route <task.json\|run_dir> [--topk 3] [--online] [--budget low\|medium\|high] [--evidence] [--confirm] [--selected a,b] [--override-reason ...] [--high-risk-confirm] [--json] [--verbose]` | 确定性技能路由；加 `--confirm` 把选择结果写入 `skills_used.yaml` 并推进状态 |
-| `evidence build <run_dir> [--online] [--advance]` | 生成证据包（离线：本地夹具语料；联网：需显式 `--online` 且配置了 `external`；不做缓存，每次从语料重建） |
+| `evidence build <run_dir> [--online] [--local-files PATH ...] [--advance]` | 生成证据包（离线：默认用本地夹具语料；`--local-files` 改用仓库内文件，来源记 `repo://<path>`；联网：需显式 `--online` 且配置了 `external`；不做缓存，每次重建） |
 | `evidence validate <evidence.json>` | 校验证据包（schema + 引用完整性 + coverage 一致性） |
 | `start --template <id> (--input '<json>' \| --input-file <file>) [--name ...] --out <run_dir>` | 从模板实例化任务并创建运行目录（`draft`） |
 | `run status <run_dir>` | 查看状态、历史、产物勾选 |
 | `run advance <run_dir> --to <state> [--reason ...]` | 显式状态迁移（会检查该状态的先决条件） |
 | `run execute <run_dir>` | 内置确定性执行器：由任务 + 证据包合成 `output.md` |
+| `run write-output <run_dir> --file <md\|-> [--actor external]` | 记录 AI/人工写好的 `output.md`（`output_mode=external`），校验 `[src-xxx]` 引用后推进到 `executing` |
 | `run complete <run_dir>` | 执行验收表达式，全部 PASS 才推进到 `review → done`，写 manifest 与 `review.md` |
 | `run block <run_dir> --reason <text>` | 进入 `blocked`（必须给理由）；可再 `run advance --to <state>` 恢复 |
-| `reproduce <run_id\|run_dir>` | 离线复现：manifest 哈希、证据重建、输出重建、证据有效性逐项比对 |
+| `reproduce <run_id\|run_dir>` | 离线复现：manifest 哈希、证据重建、输出校验（内置比对原文 / 外部校验引用与验收）、证据有效性逐项比对 |
 | `eval [--out <dir>] [--update-baseline]` | 跑公开评测集，报告写到本地 `eval/report.{json,md}`（不入库），达不到阈值闸门即非零退出 |
 | `demo [--out <dir>] [--force]` | 离线跑通最小闭环 |
 
@@ -143,7 +144,7 @@ python scripts/reproduce.py sample-tech-survey      # 复现单个运行（按 r
 python scripts/reproduce_release.py                 # 把发布所需文件复制到干净临时目录后复现全部 runs/
 ```
 
-`reproduce` 检查 6 件事：`task.json` / `evidence.json` / `output.md` 的哈希与 manifest 一致；离线重建的证据包（去掉时间字段后）与存档一致；由证据包重建的输出（忽略末尾验收对照表）与存档一致；存档证据包仍通过校验。`reproduce_release.py` 额外保证「换一台干净目录也能复现」，不依赖工作区里的残留文件。细节见 [`docs/reproducibility.md`](docs/reproducibility.md)。
+`reproduce` 检查两套输出模式：内置输出共 6 项——`task.json` / `evidence.json` / `output.md` 的哈希与 manifest 一致；离线重建的证据包（去掉时间字段后）与存档一致；由证据包重建的输出（忽略末尾验收对照表）与存档一致；存档证据包仍通过校验。AI/人工用 `run write-output` 写入的输出共 7 项——哈希与证据重建同上，但不再重写原文，改为检查 `output.citations`（至少一条 `[src-xxx]` 且全部来自证据包）与 `output.acceptance`（重新验收全部 PASS）。`reproduce_release.py` 额外保证「换一个干净目录也能复现」，不依赖工作区里的残留文件。细节见 [`docs/reproducibility.md`](docs/reproducibility.md)。
 
 ## 仓库结构
 
@@ -163,7 +164,7 @@ ai-task/
 ├── runs/sample-tech-survey # 已提交的样例运行（可离线复现）
 ├── eval/                   # tasks.yaml（24 条）、baseline.json（阈值 + 确定性基线）；report.* 与 failures/ 运行时生成，不入库
 ├── docs/                   # 协议、适配器、技能、模板、复现、评测、迁移、兼容性、非目标、治理、FAQ、prior-art、quickstart
-├── tests/                  # 74 条 unittest
+├── tests/                  # 83 条 unittest
 └── .github/                # CI 工作流、Issue 模板、PR 模板
 ```
 
@@ -172,7 +173,7 @@ ai-task/
 - **加模板**：在 `templates/<id>.yaml` 写一份模板（含 `inputs / steps / acceptance / sample_inputs`），登记到 `templates/index.yaml`，跑 `python scripts/ai-task.py template validate`。
 - **加技能**：在 `skills/<id>.yaml` 写 `when_to_use / when_not_to_use / preconditions / permissions / cost / risk / failure_modes / examples / adapter`，登记到 `skills/index.yaml`，跑 `python scripts/ai-task.py skill validate`。高风险技能请设 `risk: high`（永不自动激活）。
 - **加语料**：往 `fixtures/corpus/*.jsonl` 追加文档（字段见 `evidence.py` 的 `CORPUS_REQUIRED`），或改 `config/default.yaml` 的 `retrieval.corpus_dir`。
-- **接外部检索**：配置 `config/default.yaml` 的 `external.enabled: true` 与 `external.url`，`evidence build --online`；失败会进入 `degradation`，不会静默吞掉。契约见 [`docs/adapters.md`](docs/adapters.md)。
+- **本地文件 / 外部检索**：`evidence build --local-files <仓库内路径...>` 直接以本地仓库文件为证据源（也可以在 `config/default.yaml` 的 `local_files.paths` 预设，来源记 `repo://<相对路径>`）；联网检索配置 `external.enabled: true` 与 `external.url` 后 `evidence build --online`。失败会进入 `degradation`，不会静默吞掉。契约见 [`docs/adapters.md`](docs/adapters.md)。
 - **加评测任务**：往 `eval/tasks.yaml` 追加一条，`python scripts/eval.py --update-baseline` 刷新基线（先看报告再更新）。
 
 ## 设计原则
@@ -217,7 +218,7 @@ ai-task/
 
 ```bash
 python scripts/check.py                   # 布局 + schema 夹具 + 模板/技能/样例 + 样例运行复现 + 评测闸门 + 占位符扫描
-python -m unittest discover -s tests -t . -v  # 74 条单元测试
+python -m unittest discover -s tests -t . -v  # 83 条单元测试
 python scripts/eval.py                        # 评测闸门（写本地生成物 eval/report.*，已 gitignore）
 python scripts/reproduce_release.py           # 干净副本复现样例运行
 ```

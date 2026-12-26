@@ -4,25 +4,25 @@
     "note": "stdlib only: no third-party runtime dependencies",
     "sha256": "985eef0d8a8dd9137f556e8585a06646bbf67d93d3f9e55c205a71d46426f1c3"
   },
-  "execution_time_utc": "2026-12-26T12:21:06Z",
+  "execution_time_utc": "2026-12-26T12:59:19Z",
   "framework": {
     "name": "ai-task",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
-  "git_commit": "3109c4f5c7f5ac0f2cd93691a1370c60f34b1641",
+  "git_commit": "193515311ab6f0741e500c2b4c9459ce281cfec3",
   "hashes": {
-    "evidence": "d060b3d3d615c260c7d21e960f0af1fd01cd36efa264fc0479412aae14a2a99a",
-    "evidence_config": "sha256:9dbf290be58eba66",
-    "input": "072a5cf41717a74eeacdb6ec39516e242adcac8b815d891a0a8e5c73343d4c49",
-    "output": "b72da85ad6309588f710e5dcd4edff623dd4f0ad0a9f4265308a25c0c5f941f5",
-    "retrieval_config": "bacd84d240c6e4f1",
+    "evidence": "246e59e3deae400878d1d224ee40e66d3beddba59bd444b1b8ac0374ed3de9be",
+    "evidence_config": "sha256:47c34fbf4309297f",
+    "input": "a0e32143d3e41b924b5acd7cf18d5a236c3a293da7d7c7df41f6cd17ad892eb2",
+    "output": "e2ba44936e19be6a364d2ea262fe3a70c8266e4bbb29a42e5e593455b68d8223",
+    "retrieval_config": "fc685bc541c13f60",
     "skill_index": "afab012b33be0b47327d6cb2e5009665eb9d78aab3e02ddd352addc024b0a330",
-    "skills_used": "b54a80c0014ec52fb524fee938c4fa533c3bbc104aa687c756ce43291c4a917e",
+    "skills_used": "1a67ddef537342eb675a6739d73fbd46aceccc4b98a8fee0cdbb9348c87b37e1",
     "template": "dc34af67f5775d6f4b8996d742ebebeeb0d095af3af4a50ed5219747376cb4f1"
   },
   "metrics": {
     "cost_usd": 0.0,
-    "duration_ms": 1220,
+    "duration_ms": 927,
     "retrieval_calls": 2,
     "rework_count": 0,
     "skill_candidates": 3,
@@ -36,6 +36,7 @@
     },
     "seed": 0
   },
+  "output_mode": "builtin",
   "platform": {
     "os": "Windows",
     "python": "3.13.16",
