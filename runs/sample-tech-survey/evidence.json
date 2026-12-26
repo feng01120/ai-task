@@ -17,7 +17,7 @@
       "status": "skipped"
     }
   ],
-  "evidence_id": "ev-d43f23ba6b5d",
+  "evidence_id": "ev-a1da0407a91e",
   "findings": [
     {
       "citations": [
@@ -66,9 +66,25 @@
       "confidence": "medium",
       "id": "f-006",
       "statement": "使用 Docker Compose 的单机 Milvus 本地部署同样稳定"
+    },
+    {
+      "citations": [
+        "src-005"
+      ],
+      "confidence": "medium",
+      "id": "f-007",
+      "statement": "Chroma 是面向原型验证的轻量向量数据库，适合本地实验"
+    },
+    {
+      "citations": [
+        "src-005"
+      ],
+      "confidence": "medium",
+      "id": "f-008",
+      "statement": "Chroma 在大规模生产场景下能力有限"
     }
   ],
-  "generated_at": "2026-12-26T12:59:19Z",
+  "generated_at": "2026-12-26T13:07:46Z",
   "query": "调研并对比 本地向量数据库方案（Milvus、Qdrant、pgvector） 的候选方案，给出可追溯证据的选型结论",
   "rewritten_queries": [
     "调研并对比 本地向量数据库方案（Milvus、Qdrant、pgvector） 的候选方案，给出可追溯证据的选型结论",
@@ -82,7 +98,7 @@
       "id": "src-001",
       "published_at": "2025-12-15",
       "publisher": "Example Docs",
-      "retrieved_at": "2026-12-26T12:59:19Z",
+      "retrieved_at": "2026-12-26T13:07:46Z",
       "snippet": "在本地部署场景下，Qdrant 与 pgvector 更轻量，Milvus 功能更全但运维复杂。选型需要权衡数据规模、部署成本与生态。对比维度包括部署难度、索引能力、过滤检索和 Python 生态。",
       "source_type": "local_corpus",
       "title": "Milvus、Qdrant、pgvector 选型对比",
@@ -94,7 +110,7 @@
       "id": "src-002",
       "published_at": "2025-11-10",
       "publisher": "Example Docs",
-      "retrieved_at": "2026-12-26T12:59:19Z",
+      "retrieved_at": "2026-12-26T13:07:46Z",
       "snippet": "Milvus 是开源向量数据库，支持十亿级向量检索与分布式部署，提供 HNSW、IVF 等索引。Milvus 本地单机部署需要 Docker Compose 或 Kubernetes，运维复杂度较高，适合中大规模向量检索场景。",
       "source_type": "local_corpus",
       "title": "Milvus 向量数据库架构与部署指南",
@@ -106,7 +122,7 @@
       "id": "src-003",
       "published_at": "2025-10-05",
       "publisher": "Example Blog",
-      "retrieved_at": "2026-12-26T12:59:19Z",
+      "retrieved_at": "2026-12-26T13:07:46Z",
       "snippet": "Milvus 依赖多个组件，单机本地部署运维负担重，小团队不建议在本地部署 Milvus，应优先考虑 Qdrant 或 pgvector。",
       "source_type": "local_corpus",
       "title": "为什么小团队不建议本地部署 Milvus",
@@ -118,22 +134,46 @@
       "id": "src-004",
       "published_at": "2025-11-01",
       "publisher": "Example Blog",
-      "retrieved_at": "2026-12-26T12:59:19Z",
+      "retrieved_at": "2026-12-26T13:07:46Z",
       "snippet": "使用 Docker Compose 的单机 Milvus 部署在本地同样稳定，本地部署 Milvus 可以满足十亿级向量检索的需求。",
       "source_type": "local_corpus",
       "title": "单机也能跑好 Milvus：本地部署实践",
       "url": "https://example.org/milvus-local-ok"
+    },
+    {
+      "credibility": "medium",
+      "hash": "sha256:e91decec325736078ced3ab9523f9cd565e6f397fabd5298dde0e0d6b647a699",
+      "id": "src-005",
+      "published_at": "2025-08-15",
+      "publisher": "Example Docs",
+      "retrieved_at": "2026-12-26T13:07:46Z",
+      "snippet": "Chroma 是面向原型验证的轻量向量数据库，API 简单，适合本地实验和教学。Chroma 在大规模生产场景下的性能与运维能力有限。",
+      "source_type": "local_corpus",
+      "title": "Chroma 向量数据库快速上手",
+      "url": "https://example.org/chroma-quickstart"
+    },
+    {
+      "credibility": "high",
+      "hash": "sha256:8c6f4742a41a1d15da9753769f3e33de168630130ce1df7ed365e5719274baed",
+      "id": "src-006",
+      "published_at": "2025-09-20",
+      "publisher": "Example Docs",
+      "retrieved_at": "2026-12-26T13:07:46Z",
+      "snippet": "pgvector 是 PostgreSQL 扩展，可以直接在已有关系数据库中进行向量相似度检索，适合中小规模数据和需要事务一致性的场景。pgvector 的索引类型包括 IVFFlat 和 HNSW。",
+      "source_type": "local_corpus",
+      "title": "pgvector：在 PostgreSQL 中做向量检索",
+      "url": "https://example.org/pgvector"
     }
   ],
   "stats": {
     "citation_coverage": 1.0,
     "deduplicated": 8,
-    "filtered_irrelevant": 4,
-    "findings": 6,
+    "filtered_irrelevant": 2,
+    "findings": 8,
     "queries": 2,
     "raw_results": 16,
     "retrieval_calls": 2,
-    "sources": 4
+    "sources": 6
   },
   "task_id": "task-tech-survey-c29b790b",
   "unresolved": [

@@ -4,6 +4,18 @@ All notable changes to `ai-task` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] — 2026-12-26
+
+### Fixed
+
+- Relevance gate picked the first value of `task.inputs`, but `task.json` stores
+  inputs with alphabetically sorted keys (`context` comes before `topic`; `goal_detail`
+  before `repo`). Primary-token overlap was therefore measured against the optional
+  context field, admitting off-topic sources (Milvus/Qdrant/pgvector in an `uv`
+  packaging survey). `_primary_input_text` now resolves the primary field from the
+  template's first required input (with `topic` / `repo` / `symptom` as fallback),
+  independent of JSON key order. Regression test keeps `context` first on purpose.
+
 ## [0.2.1] — 2026-12-26
 
 ### Added
@@ -127,6 +139,7 @@ First public, offline-reproducible release of the evidence-first task framework.
 
 - Initial prototype used during the design phase; superseded by 0.2.0.
 
+[0.2.2]: #022--2026-12-26
 [0.2.1]: #021--2026-12-26
 [0.2.0]: #020--2026-12-26
 [0.1.0]: #010--internal-prototype

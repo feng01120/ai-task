@@ -75,10 +75,12 @@ class EvidenceTests(unittest.TestCase):
 
     def test_single_keyword_match_is_not_enough(self) -> None:
         # A query about Python packaging used to pull in an unrelated vector-db
-        # comparison just because both mention "Python"/"本地".
+        # comparison just because both mention "Python"/"本地".  ``context`` is
+        # listed first on purpose: task.json stores inputs with sorted keys, so
+        # the gate must use the template's primary field (topic), not inputs[0].
         task = sample_task("tech-survey", {
-            "topic": "Python 打包与依赖管理（uv、pip、Poetry）",
             "context": "本地优先、离线可复现、单人维护的 Python 项目",
+            "topic": "Python 打包与依赖管理（uv、pip、Poetry）",
         })
         pack = evidence_mod.build_evidence(task, ROOT, offline=True)
         self.assertEqual(evidence_mod.validate_evidence(pack, ROOT), [])
@@ -87,6 +89,7 @@ class EvidenceTests(unittest.TestCase):
             self.assertNotIn(off_topic, titles)
         self.assertIn("uv", titles)
         self.assertGreaterEqual(len(pack["sources"]), 3)
+        self.assertFalse(any("相关性不足" in u for u in pack["unresolved"]), pack["unresolved"])
 
     def test_weak_fill_is_recorded_in_unresolved(self) -> None:
         task = sample_task("tech-survey", {"topic": "FastAPI 与 Flask", "context": "API 服务、异步场景"})

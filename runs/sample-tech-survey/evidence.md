@@ -1,7 +1,7 @@
 # Evidence Pack — 调研并对比 本地向量数据库方案（Milvus、Qdrant、pgvector） 的候选方案，给出可追溯证据的选型结论
 
-- evidence_id: `ev-d43f23ba6b5d`
-- generated_at: 2026-12-26T12:59:19Z
+- evidence_id: `ev-a1da0407a91e`
+- generated_at: 2026-12-26T13:07:46Z
 - config_hash: `sha256:47c34fbf4309297f`
 
 ## 查询
@@ -16,6 +16,8 @@
 | src-002 | Milvus 向量数据库架构与部署指南 | Example Docs | 2025-11-10 | high | https://example.org/milvus-guide |
 | src-003 | 为什么小团队不建议本地部署 Milvus | Example Blog | 2025-10-05 | medium | https://example.org/milvus-not-local |
 | src-004 | 单机也能跑好 Milvus：本地部署实践 | Example Blog | 2025-11-01 | medium | https://example.org/milvus-local-ok |
+| src-005 | Chroma 向量数据库快速上手 | Example Docs | 2025-08-15 | medium | https://example.org/chroma-quickstart |
+| src-006 | pgvector：在 PostgreSQL 中做向量检索 | Example Docs | 2025-09-20 | high | https://example.org/pgvector |
 
 ## 关键结论
 
@@ -25,6 +27,8 @@
 - **f-004** (high) Milvus 本地部署通常依赖 Docker Compose，运维复杂度较高 [src-002]
 - **f-005** (medium) 小团队不建议在本地部署 Milvus，应优先考虑 Qdrant 或 pgvector [src-003]
 - **f-006** (medium) 使用 Docker Compose 的单机 Milvus 本地部署同样稳定 [src-004]
+- **f-007** (medium) Chroma 是面向原型验证的轻量向量数据库，适合本地实验 [src-005]
+- **f-008** (medium) Chroma 在大规模生产场景下能力有限 [src-005]
 
 ## 冲突
 
@@ -44,9 +48,9 @@
 
 - queries: 2
 - raw_results: 16
-- filtered_irrelevant: 4
+- filtered_irrelevant: 2
 - deduplicated: 8
-- findings: 6
-- sources: 4
+- findings: 8
+- sources: 6
 - citation_coverage: 1.0
 - retrieval_calls: 2

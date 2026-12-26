@@ -460,6 +460,45 @@ def _result_tokens(item: dict) -> set[str]:
     ]))
 
 
+PRIMARY_INPUT_KEYS = ("topic", "repo", "symptom")
+
+
+def _primary_input_text(task: dict, root: os.PathLike | str) -> str:
+    """Return the value of the task's primary input field.
+
+    Prefer the first required input declared by the task's template (topic /
+    repo / symptom), falling back to well-known key names.  ``task.json`` stores
+    ``inputs`` with sorted keys, so taking the first dict value would pick
+    ``context`` (alphabetically before ``topic``) and measure relevance against
+    the wrong field.
+    """
+    inputs = task.get("inputs") or {}
+    if not inputs:
+        return ""
+    template_id = str(task.get("template_id") or "").strip()
+    if template_id:
+        template_path = Path(root) / "templates" / f"{template_id}.yaml"
+        if template_path.is_file():
+            try:
+                template = miniyaml.load_file(template_path) or {}
+                specs = template.get("inputs") or []
+                for spec in specs:
+                    name = spec.get("name") if isinstance(spec, dict) else spec
+                    required = bool(spec.get("required", False)) if isinstance(spec, dict) else False
+                    if required and name in inputs:
+                        return str(inputs[name])
+                for spec in specs:
+                    name = spec.get("name") if isinstance(spec, dict) else spec
+                    if name in inputs:
+                        return str(inputs[name])
+            except Exception:  # noqa: BLE001 - malformed template falls back below
+                pass
+    for key in PRIMARY_INPUT_KEYS:
+        if key in inputs:
+            return str(inputs[key])
+    return str(next(iter(inputs.values())))
+
+
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
@@ -585,7 +624,7 @@ def build_evidence(
     input_text = " ".join(input_values)
     raw_input_tokens = token_set(input_text)
     input_tokens = raw_input_tokens - GENERIC_INPUT_TOKENS
-    primary_text = input_values[0] if input_values else ""
+    primary_text = _primary_input_text(task, root)
     primary_tokens = token_set(primary_text) - GENERIC_INPUT_TOKENS
     if not primary_tokens:
         primary_tokens = set(input_tokens)

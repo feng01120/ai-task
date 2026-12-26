@@ -96,7 +96,7 @@ class Adapter:
 1. **查询**：`query = task.goal`；`rewrite_queries` 返回 `[query, query + " " + expansion]`（expansion 取 `config/rewrites.yaml` 中第一条触发词命中的规则，否则用 `default_expansion`）。
 2. **检索**：对每个适配器 × 每条查询调用 `search(q, top_k)`；`retrieval_calls` 计数；异常 → `degradation`。不做任何缓存，每次都从语料重建——这是 `reproduce` 可信的前提。
 3. **去重**：按归一化 URL（小写、去首尾空白、去尾部 `/`）去重，URL 为空时回退正文 sha256 前 16 位；重复项只保留更高分。
-4. **相关性门控**：先去掉「任务框架套话」`GENERIC_INPUT_TOKENS`（如 `方案`、`对比`、`结论`、`数据`、`overview`、`none` 等，完整集合见 `evidence.py`），再用任务的主输入值（第一个输入字段：`topic` / `repo` / `symptom`）提取 token。结果与主输入 token 的重叠数必须 ≥ `relevance.min_primary_overlap`（默认 2；主输入 token 不足 2 个时要求全部命中），才算强相关；只命中单个关键词不再直接放行。若强相关来源少于 `relevance.min_sources`（默认 3），才用仍命中至少 1 个非套话输入 token 的次优候选补齐，并在 `unresolved` 写明「相关性不足…已用 N 条低相关候选补齐」。未入选的候选统一计入 `stats.filtered_irrelevant`（`raw_results == filtered_irrelevant + deduplicated + sources`）。若任务没有任何输入 token，则不做门控。
+4. **相关性门控**：先去掉「任务框架套话」`GENERIC_INPUT_TOKENS`（如 `方案`、`对比`、`结论`、`数据`、`overview`、`none` 等，完整集合见 `evidence.py`），再用任务的主输入值（模板声明的第一个必填输入：`topic` / `repo` / `symptom`；不依赖 `task.json` 的键顺序）提取 token。结果与主输入 token 的重叠数必须 ≥ `relevance.min_primary_overlap`（默认 2；主输入 token 不足 2 个时要求全部命中），才算强相关；只命中单个关键词不再直接放行。若强相关来源少于 `relevance.min_sources`（默认 3），才用仍命中至少 1 个非套话输入 token 的次优候选补齐，并在 `unresolved` 写明「相关性不足…已用 N 条低相关候选补齐」。未入选的候选统一计入 `stats.filtered_irrelevant`（`raw_results == filtered_irrelevant + deduplicated + sources`）。若任务没有任何输入 token，则不做门控。
 5. **打分排序**：`score = 2 × |全部输入 token 交集| + |全部查询 token 交集|`，强相关与低相关候选分别按 `(-score, url, title)` 排序。
 6. **规格化**：按排名赋 `src-001…`；snippet 取正文压缩到 280 字符；`hash = "sha256:" + sha256(正文)`；`retrieved_at = now`。
 7. **findings**：每条来源取前 2 条 `claims`（无 claims 用正文首句），生成 `f-001…`，`citations=[该来源 id]`，`confidence=来源可信度`，最多 `max_findings` 条。

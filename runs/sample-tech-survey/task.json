@@ -32,7 +32,7 @@
     "检索不可用时必须说明降级，不得静默失败或编造来源",
     "至少对比 2 个候选方案或 2 个来源"
   ],
-  "created_at": "2026-12-26T12:59:19Z",
+  "created_at": "2026-12-26T13:07:46Z",
   "evidence_ref": "evidence.json",
   "evidence_required": [
     "至少 3 条可回溯来源",
@@ -65,5 +65,5 @@
   ],
   "task_id": "task-tech-survey-c29b790b",
   "template_id": "tech-survey",
-  "updated_at": "2026-12-26T12:59:19Z"
+  "updated_at": "2026-12-26T13:07:46Z"
 }

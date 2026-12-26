@@ -8,7 +8,7 @@ abstract: >-
   evaluation harness. Pure Python standard library, no third-party runtime
   dependencies.
 type: software
-version: 0.2.1
+version: 0.2.2
 date-released: 2026-12-26
 license: MIT
 keywords:
@@ -22,7 +22,7 @@ authors:
   - name: "ai-task contributors"
 references:
   - type: software
-    title: "ai-task v0.2.1 release archive"
-    version: 0.2.1
+    title: "ai-task v0.2.2 release archive"
+    version: 0.2.2
     license: MIT
     notes: "Repository root of the ai-task project; schema version 1.0.0."
