@@ -1,6 +1,6 @@
 schema_version: "1.0.0"
 task_id: "task-tech-survey-c29b790b"
-generated_at: "2026-12-26T12:05:08Z"
+generated_at: "2026-12-26T12:11:44Z"
 candidates:
   - skill_id: "comparison-matrix"
     name: "方案对比矩阵"

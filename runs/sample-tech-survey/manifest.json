@@ -4,25 +4,25 @@
     "note": "stdlib only: no third-party runtime dependencies",
     "sha256": "985eef0d8a8dd9137f556e8585a06646bbf67d93d3f9e55c205a71d46426f1c3"
   },
-  "execution_time_utc": "2026-12-26T12:05:09Z",
+  "execution_time_utc": "2026-12-26T12:11:44Z",
   "framework": {
     "name": "ai-task",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "git_commit": "unknown",
+  "git_commit": "d929a25b949d81833edf4631cadfc7b8adddee75",
   "hashes": {
     "cache": "sha256:9dbf290be58eba66",
-    "evidence": "0596061954fdf7ea0d685b504861a90049cfad9547937abb52b37a59cf609e3f",
-    "input": "6300d978df69c61051e979399340af1fa2d5f2ec57b6beec2362a16b2d9a81b6",
+    "evidence": "c98e658ab79acbade65408680c21a6d7206947b3e585a68ade8fa802853abd38",
+    "input": "6db154350f9901fb834ca994b04a2e041fd4b59e996537828f180be171d904b2",
     "output": "b72da85ad6309588f710e5dcd4edff623dd4f0ad0a9f4265308a25c0c5f941f5",
     "retrieval_config": "244029280254182f",
     "skill_index": "afab012b33be0b47327d6cb2e5009665eb9d78aab3e02ddd352addc024b0a330",
-    "skills_used": "7b57035c53779d3bbfe930c7db626404d8199d792e3c35a729152029b4d5f8aa",
+    "skills_used": "6e1cd41b918512bc83b442959dbd45705d4dd2efd06c30b2aad3dbc0ca5c0693",
     "template": "dc34af67f5775d6f4b8996d742ebebeeb0d095af3af4a50ed5219747376cb4f1"
   },
   "metrics": {
     "cost_usd": 0.0,
-    "duration_ms": 1253,
+    "duration_ms": 992,
     "retrieval_calls": 2,
     "rework_count": 0,
     "skill_candidates": 3,
