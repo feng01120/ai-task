@@ -13,7 +13,7 @@
 
 <!-- Paste the result lines of the gates you ran. -->
 
-- [ ] `python scripts/bootstrap.py --run-check`
+- [ ] `python scripts/check.py`
 - [ ] `python -m unittest discover -s tests -t . -v`
 - [ ] `python scripts/eval.py` (before/after metrics if changed)
 - [ ] `python scripts/reproduce.py sample-tech-survey` (after `demo --force` if outputs changed)

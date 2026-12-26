@@ -1,7 +1,7 @@
 # Evidence Pack — 调研并对比 本地向量数据库方案（Milvus、Qdrant、pgvector） 的候选方案，给出可追溯证据的选型结论
 
 - evidence_id: `ev-a1da0407a91e`
-- generated_at: 2026-12-26T12:11:44Z
+- generated_at: 2026-12-26T12:20:31Z
 - config_hash: `sha256:9dbf290be58eba66`
 
 ## 查询
@@ -48,6 +48,7 @@
 
 - queries: 2
 - raw_results: 16
+- filtered_irrelevant: 4
 - deduplicated: 6
 - findings: 8
 - sources: 6

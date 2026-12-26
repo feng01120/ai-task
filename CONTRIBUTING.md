@@ -15,7 +15,7 @@ Thanks for considering a contribution. This project optimises for **small, verif
 No install step is required:
 
 ```bash
-python scripts/bootstrap.py --run-check
+python scripts/check.py
 python -m unittest discover -s tests -t . -v
 python scripts/eval.py
 python scripts/reproduce_release.py

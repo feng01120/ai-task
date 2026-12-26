@@ -9,7 +9,6 @@ venv
 dist
 build
 *.egg-info
-evidence/cache
 tests
 docs
 examples

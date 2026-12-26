@@ -78,7 +78,7 @@ def check_layout(c: Checker) -> None:
         "CITATION.cff", "pyproject.toml", "requirements.lock", "Dockerfile",
         "schemas/index.yaml", "templates/index.yaml", "skills/index.yaml",
         "config/default.yaml", "docs/prior-art.md", "docs/quickstart.md",
-        "docs/protocol.md", "evidence/README.md", "eval/tasks.yaml",
+        "docs/protocol.md", "eval/tasks.yaml",
         "eval/baseline.json", "scripts/ai-task.py",
     ]
     missing = [p for p in required if not (ROOT / p).is_file()]
@@ -183,7 +183,7 @@ def check_examples(c: Checker) -> None:
         if errs:
             errors.append(f"{d.name}: task invalid: {errs[0]}")
         else:
-            pack = evidence_mod.build_evidence(task, ROOT, offline=True, use_cache=False)
+            pack = evidence_mod.build_evidence(task, ROOT, offline=True)
             ev_errs = evidence_mod.validate_evidence(pack, ROOT)
             if ev_errs:
                 errors.append(f"{d.name}: evidence invalid: {ev_errs[0]}")

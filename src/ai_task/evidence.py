@@ -4,7 +4,8 @@ citable findings, conflicts and degradation notes.
 The generator is deterministic and works fully offline against the fixture
 corpus (``fixtures/corpus/*.jsonl``).  External retrieval is an opt-in adapter
 configured in ``config/default.yaml`` (``external.enabled`` / ``external.url``)
-and is never called in offline mode.
+and is never called in offline mode.  Nothing is cached: a pack is rebuilt from
+the corpus on every call, which is what keeps ``reproduce`` honest.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from .util import (
     token_set,
     utc_now,
 )
-from .version import SCHEMA_VERSION
+from .version import SCHEMA_VERSION, __version__
 
 CREDIBILITY_VALUES = ("high", "medium", "low")
 
@@ -54,26 +55,22 @@ def load_config(root: os.PathLike | str) -> dict:
     return {
         "retrieval": default.get("retrieval") or {},
         "external": default.get("external") or {},
-        "cache": default.get("cache") or {},
         "rewrites": rewrites,
     }
 
 
 def rewrite_queries(query: str, rewrite_rules: dict) -> list[str]:
-    """Return the original query plus at least one rewritten query."""
+    """Return the original query plus one rewritten query (first matching rule)."""
     rules = (rewrite_rules or {}).get("rules") or []
-    expansions: list[str] = []
     q_lower = query.lower()
-    for rule in rules:
-        triggers = rule.get("triggers") or []
-        if any(t.lower() in q_lower for t in triggers):
-            exp = rule.get("expansion")
-            if exp:
-                expansions.append(str(exp))
-    if not expansions:
-        default = (rewrite_rules or {}).get("default_expansion") or "overview"
-        expansions = [str(default)]
-    rewritten = f"{query} {expansions[0]}".strip()
+    expansion = next(
+        (str(rule["expansion"]) for rule in rules
+         if rule.get("expansion") and any(t.lower() in q_lower for t in rule.get("triggers") or [])),
+        None,
+    )
+    if not expansion:
+        expansion = str((rewrite_rules or {}).get("default_expansion") or "overview")
+    rewritten = f"{query} {expansion}".strip()
     if rewritten == query:
         rewritten = f"{query} overview"
     return [query, rewritten]
@@ -194,7 +191,7 @@ class ExternalHttpAdapter:
     def search(self, query: str, top_k: int = 8) -> list[dict]:
         sep = "&" if "?" in self.url else "?"
         url = f"{self.url}{sep}q={urllib.parse.quote(query)}&top_k={top_k}"
-        req = urllib.request.Request(url, headers={"User-Agent": "ai-task/0.1"})
+        req = urllib.request.Request(url, headers={"User-Agent": f"ai-task/{__version__}"})
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310 - configured by user
             payload = json.loads(resp.read().decode("utf-8"))
         results = payload.get("results") or []
@@ -258,7 +255,6 @@ def build_evidence(
     offline: bool = True,
     generated_at: str | None = None,
     extra_adapters: list[Any] | None = None,
-    use_cache: bool | None = None,
 ) -> dict:
     """Build an evidence pack dict for ``task`` (see evidence.schema.json)."""
     root = Path(root)
@@ -323,13 +319,13 @@ def build_evidence(
     input_tokens = raw_input_tokens - GENERIC_INPUT_TOKENS
     unique: dict[str, dict] = {}
     duplicates = 0
-    _filtered_irrelevant = 0
+    filtered_irrelevant = 0
     for adapter_name, _q, r in raw:
         key = normalize_url(str(r.get("url", ""))) or sha256_text(str(r.get("text", "")))[:16]
         tokens = _result_tokens(r)
         input_overlap = len(input_tokens & tokens) if input_tokens else 0
         if raw_input_tokens and input_overlap == 0:
-            _filtered_irrelevant += 1
+            filtered_irrelevant += 1
             continue
         best_score = 2 * input_overlap + len(all_query_tokens & tokens)
         if key in unique:
@@ -445,6 +441,7 @@ def build_evidence(
         "stats": {
             "queries": len(queries),
             "raw_results": len(raw),
+            "filtered_irrelevant": filtered_irrelevant,
             "deduplicated": duplicates,
             "findings": len(findings),
             "sources": len(sources),
@@ -452,20 +449,6 @@ def build_evidence(
             "retrieval_calls": retrieval_calls,
         },
     }
-
-    # Optional raw-source cache (key = query + config hash) --------------------
-    cache_cfg = cfg.get("cache") or {}
-    cache_on = bool(cache_cfg.get("enabled", False)) if use_cache is None else use_cache
-    if cache_on:
-        cache_dir = root / str(cache_cfg.get("dir", "evidence/cache"))
-        cache_key = sha256_text(f"{query}|{config_hash}")
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        (cache_dir / f"{cache_key}.json").write_text(
-            json.dumps({"cache_key": cache_key, "query": query, "config_hash": config_hash,
-                        "generated_at": now, "evidence": pack}, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
-
     return pack
 
 

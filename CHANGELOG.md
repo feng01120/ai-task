@@ -6,7 +6,34 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- Nothing yet.
+### Fixed
+
+- Closing a run with `run advance --to done` (from `review`) now records
+  `acceptance_results`, writes `manifest.json` **and** `review.md`, exactly like
+  `run complete` does. Previously this path produced a `done` run without a review.
+- `review.md` is derived from run data (rework count + reasons, unresolved
+  conflicts, adapter errors, manual-only acceptance items) instead of always
+  claiming "no improvement". The committed sample run now correctly lists its
+  one unresolved conflict.
+
+### Changed
+
+- `evidence.stats.filtered_irrelevant` (new required field) makes the relevance
+  gate visible: number of raw results dropped for sharing no token with the task
+  inputs. Schema version stays `1.0.0`; the field is additive for generated packs
+  but required, so hand-written packs must include it.
+- `manifest.hashes.cache` renamed to `manifest.hashes.evidence_config` (it never
+  was a cache hash).
+
+### Removed
+
+- The write-only evidence cache (`cache.*` config, `evidence build --no-cache`,
+  `use_cache` argument, `evidence/README.md`). Nothing ever read it; evidence is
+  rebuilt from the corpus on every call.
+- Unread `state_machine` / `skill_routing` sections in `config/default.yaml`
+  (the code in `state.py` / `skill.py` is the only source of truth).
+- `scripts/bootstrap.py` and the CI "Bootstrap check" step: `scripts/check.py`
+  already covers the layout and every gate.
 
 ## [0.2.0] — 2026-12-26
 

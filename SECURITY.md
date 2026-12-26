@@ -19,8 +19,7 @@
   `templates/*.yaml` (trusted local data) with empty builtins — they are **not** a sandbox for
   untrusted input. Do not load task templates from untrusted sources without reviewing the
   `acceptance[].check` strings first;
-- writes only inside the run directory you pass to `start` / `--out` and the configured cache
-  directory (`evidence/cache/` by default).
+- writes only inside the run directory you pass to `start` / `--out` (nothing is cached elsewhere).
 
 ## Reporting a vulnerability
 

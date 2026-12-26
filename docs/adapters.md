@@ -1,4 +1,4 @@
-# Adapters — 检索适配器、离线/在线模式、降级与缓存
+# Adapters — 检索适配器、离线/在线模式与降级
 
 `ai-task` 默认完全离线：证据包从仓库内的本地语料夹具（`fixtures/corpus/*.jsonl`）检索。外部检索（HTTP）是**显式开启**的可选适配器；无论哪种来源，结果都必须经过同一套规格化、去重、相关性门控、引用生成与降级记录流程。
 
@@ -17,15 +17,13 @@ external:
   enabled: false        # 外部 HTTP 适配器总开关
   url: ""               # 形如 https://example.org/search 的 JSON 检索端点
   timeout_seconds: 5
-cache:
-  enabled: true
-  dir: "evidence/cache"
 ```
 
 - `config/rewrites.yaml`：查询改写规则（`rules[].triggers[]` + `rules[].expansion`，以及 `default_expansion`）。
 - `config/schema-versions.yaml`：schema 版本与兼容策略的集中声明。
+- 状态机与技能路由规则不在配置里，分别以 `src/ai_task/state.py`、`src/ai_task/skill.py` 为唯一事实来源。
 
-`load_config(root)` 返回 `{retrieval, external, cache, rewrites}`。
+`load_config(root)` 返回 `{retrieval, external, rewrites}`。
 
 ## 2. 离线 / 在线模式
 
@@ -71,16 +69,16 @@ class Adapter:
 
 ### 3.2 可选：`ExternalHttpAdapter`
 
-- 请求：`GET <url>?q=<urlencoded query>&top_k=<k>`（若 `url` 已含 `?` 则用 `&` 拼接），`User-Agent: ai-task/0.1`，超时 `external.timeout_seconds`。
+- 请求：`GET <url>?q=<urlencoded query>&top_k=<k>`（若 `url` 已含 `?` 则用 `&` 拼接），`User-Agent: ai-task/<版本号>`，超时 `external.timeout_seconds`。
 - 期望响应：`{"results": [{"title", "url", "publisher", "published_at", "credibility", "text", "claims", "topic", "stance"}]}`；最多取前 `top_k` 条。
 - 没有鉴权/签名头支持；需要鉴权时请自建网关或通过 `extra_adapters` 注入。
 
 ## 4. 证据包生成流水线（`evidence.build_evidence`）
 
-1. **查询**：`query = task.goal`；`rewrite_queries` 返回 `[query, query + " " + expansion]`（expansion 来自 `config/rewrites.yaml` 的触发词规则或 `default_expansion`）。
-2. **检索**：对每个适配器 × 每条查询调用 `search(q, top_k)`；`retrieval_calls` 计数；异常 → `degradation`。
+1. **查询**：`query = task.goal`；`rewrite_queries` 返回 `[query, query + " " + expansion]`（expansion 取 `config/rewrites.yaml` 中第一条触发词命中的规则，否则用 `default_expansion`）。
+2. **检索**：对每个适配器 × 每条查询调用 `search(q, top_k)`；`retrieval_calls` 计数；异常 → `degradation`。不做任何缓存，每次都从语料重建——这是 `reproduce` 可信的前提。
 3. **去重**：按归一化 URL（小写、去首尾空白、去尾部 `/`）去重，URL 为空时回退正文 sha256 前 16 位；重复项只保留更高分。
-4. **相关性门控**：从任务自身的输入值（`inputs` 的所有取值）提取 token，去掉「任务框架套话」`GENERIC_INPUT_TOKENS`（如 `方案`、`对比`、`结论`、`数据`、`overview`、`none` 等，完整集合见 `evidence.py`）。若输入 token 非空（原始输入有 token），结果必须至少命中 1 个输入 token，否则丢弃——避免「用泛词命中不相关文档」。若任务没有任何输入，则不做此门控。
+4. **相关性门控**：从任务自身的输入值（`inputs` 的所有取值）提取 token，去掉「任务框架套话」`GENERIC_INPUT_TOKENS`（如 `方案`、`对比`、`结论`、`数据`、`overview`、`none` 等，完整集合见 `evidence.py`）。若输入 token 非空（原始输入有 token），结果必须至少命中 1 个输入 token，否则丢弃（计入 `stats.filtered_irrelevant`）——避免「用泛词命中不相关文档」。若任务没有任何输入，则不做此门控。
 5. **打分排序**：`score = 2 × |输入 token 交集| + |全部查询 token 交集|`，按 `(-score, url, title)` 排序取 `max_sources`。
 6. **规格化**：按排名赋 `src-001…`；snippet 取正文压缩到 280 字符；`hash = "sha256:" + sha256(正文)`；`retrieved_at = now`。
 7. **findings**：每条来源取前 2 条 `claims`（无 claims 用正文首句），生成 `f-001…`，`citations=[该来源 id]`，`confidence=来源可信度`，最多 `max_findings` 条。
@@ -98,15 +96,7 @@ class Adapter:
 
 `validate_evidence` 会检查 degradation 字段结构；`render_evidence_md` 会在 `evidence.md` 的「降级说明」段落展示。
 
-## 6. 缓存规范
-
-见 [`evidence/README.md`](../evidence/README.md)。要点：
-
-- 当 `cache.enabled: true` 且 `use_cache` 未显式关闭时，`build_evidence` 会把完整证据包写到 `evidence/cache/<sha256(query|config_hash)>.json`（含 `cache_key / query / config_hash / generated_at / evidence`）；
-- 缓存目录被 `.gitignore` 忽略，可随时删除；
-- **注意**：当前实现只写缓存，不读缓存；`reproduce`、`eval`、`demo`、`check` 均显式 `use_cache=False`，保证判断不依赖缓存状态。
-
-## 7. 接外部检索的最小步骤
+## 6. 接外部检索的最小步骤
 
 1. 编辑 `config/default.yaml`：`external.enabled: true`，`external.url: "https://your-endpoint/search"`；
 2. 确保端点返回 §3.2 的 JSON 契约（可以在本地起一个小服务自测）；

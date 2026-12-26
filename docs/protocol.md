@@ -65,7 +65,7 @@
 | `conflicts[]` | `topic`、`source_ids[]`、`note` |
 | `unresolved[]` | 未解决问题（无 findings、冲突、降级、离线说明） |
 | `degradation[]` | `adapter`、`status`、`detail` |
-| `stats` | `queries`、`raw_results`、`deduplicated`、`findings`、`sources`、`citation_coverage`、`retrieval_calls` |
+| `stats` | `queries`、`raw_results`、`filtered_irrelevant`（被相关性门控丢弃数）、`deduplicated`、`findings`、`sources`、`citation_coverage`、`retrieval_calls` |
 | `config_hash` / `generated_at` / `task_id` / `evidence_id` / `schema_version` | 元数据 |
 
 ## 4. skills_used.yaml
@@ -120,10 +120,10 @@ done    ──> (终态，无出边)
 | `skills_selected` | `skills_used.yaml` 存在；`confirmed: true`；`selected` 非空；若选中了 `high_risk_candidates` 则必须 `high_risk_confirmed: true` |
 | `executing` | （由 `draft` 直接进入的路径不允许：只能从 `skills_selected` 或 `review` 进入） |
 | `review` | `output.md` 存在且非空 |
-| `done` | 全部验收表达式 `passed is True`（`run complete` 负责评估并写入 `acceptance_results`） |
+| `done` | 全部验收表达式 `passed is True`（评估结果写入 `run.acceptance_results`；无论经 `run complete` 还是 `run advance --to done` 进入，都会写 manifest 与 `review.md`） |
 | `blocked` | 必须提供非空 `reason`（写入 `run.blocked_reason` 与 `task.blocked_reason`）；从 `blocked` 恢复到非阻塞状态时清空 |
 
-每次迁移都会：更新 `run.status/updated_at` 与 `task.status/updated_at`、追加 `state_history` 条目（`from/to/at/actor/reason`）、追加 `log.jsonl` 事件；进入 `done` 时写入 `manifest.json`。
+每次迁移都会：更新 `run.status/updated_at` 与 `task.status/updated_at`、追加 `state_history` 条目（`from/to/at/actor/reason`）、追加 `log.jsonl` 事件；进入 `done` 时写入 `acceptance_results`、`manifest.json` 与 `review.md`。
 
 ### 5.2 完成流程（`run complete` / `complete_run`）
 
@@ -131,17 +131,15 @@ done    ──> (终态，无出边)
 2. 计算 `acceptance_results` 并写回 `run.json`；
 3. 若任一验收项非 `True`：记录 `acceptance_failed` 日志并抛错（状态不变）；
 4. 若 `output.md` 尚无 `## 验收对照` 段落：追加验收对照表；
-5. 若当前是 `executing` 先迁到 `review`，再迁到 `done`（写 manifest）；
-6. 写 `review.md` 复盘。
+5. 若当前是 `executing` 先迁到 `review`，再迁到 `done`（写 `acceptance_results`、manifest 与 `review.md`）。
 
 ### 5.3 事件日志 `log.jsonl`
 
-每行一个 JSON 对象，至少含 `ts` 与 `event`。当前事件：`run_created`、`evidence_built`、`skills_recorded`、`output_written`、`transition`、`acceptance_failed`、`manifest_written`。只追加，不改写。
+每行一个 JSON 对象，至少含 `ts` 与 `event`。当前事件：`run_created`、`evidence_built`、`skills_recorded`、`output_written`、`transition`、`acceptance_failed`、`manifest_written`、`review_written`。只追加，不改写。
 
 ### 5.4 review.md
 
-由 `write_review` 生成，包含：缺失证据、误激活技能、返工点（`rework_count`）、以及「下一次应修改的模板/技能/规则」。
-当前实现给出「无改进项」并附理由；人工复盘时请直接编辑该文件，把改进项写回对应模板/技能/路由规则后再提交。
+由 `write_review` 在进入 `done` 时生成，**每一项都从运行数据推导**，不写死：激活技能与确认人、缺失证据（`evidence.unresolved`）、返工点（`rework_count`），以及「下一次应修改的模板/技能/规则」——返工（附返工理由）、未裁定冲突、出错的适配器、只能人工判断的验收项，各对应一条改进项；只有这些信号都不存在时才写「无改进项」并附理由。人工复盘时可直接编辑该文件补充。
 
 ## 6. 验收对照与表达式上下文
 

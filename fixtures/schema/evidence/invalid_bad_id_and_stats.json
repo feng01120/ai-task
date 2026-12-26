@@ -3,7 +3,10 @@
   "evidence_id": "EV-NOT-LOWER",
   "task_id": "task-fixture-0001",
   "query": "fixture query with bad stats",
-  "rewritten_queries": ["fixture query", "fixture query overview"],
+  "rewritten_queries": [
+    "fixture query",
+    "fixture query overview"
+  ],
   "generated_at": "2026-12-26T00:00:00Z",
   "config_hash": "deadbeef",
   "sources": [
@@ -27,6 +30,7 @@
   "stats": {
     "queries": 2,
     "raw_results": 1,
+    "filtered_irrelevant": 0,
     "deduplicated": 1,
     "findings": 0,
     "sources": 1,

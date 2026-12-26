@@ -7,13 +7,13 @@
 - Python ≥ 3.11（`python --version` 确认；Windows 用 `python`，macOS/Linux 可用 `python3`）
 - 不需要 `pip install`；如果愿意：`pip install -e .` 后可直接用 `ai-task` 命令（后文仍以 `python scripts/ai-task.py` 写法为准）
 
-先自检环境：
+先自检仓库（布局、schema 夹具、模板、技能、样例、评测闸门，约 1 秒）：
 
 ```bash
-python scripts/bootstrap.py
+python scripts/check.py
 ```
 
-看到 `bootstrap OK — repository is ready` 即可。
+看到 `check OK: 9 checks passed` 即可。
 
 ## 1. 跑一次 0.1 秒的演示
 
@@ -137,7 +137,7 @@ python scripts/ai-task.py run advance /tmp/ai-task-skip --to done
 ```bash
 python scripts/eval.py                      # 24 条评测任务 + 阈值闸门
 python scripts/check.py                     # 仓库全量自检
-python -m unittest discover -s tests -t .   # 68 条单元测试
+python -m unittest discover -s tests -t .   # 72 条单元测试
 python scripts/reproduce_release.py         # 干净副本复现样例运行
 ```
 

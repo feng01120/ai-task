@@ -3,7 +3,7 @@
 - task_id: `task-tech-survey-c29b790b`
 - template: `tech-survey`
 - status: `draft`
-- created_at: 2026-12-26T12:11:44Z
+- created_at: 2026-12-26T12:20:31Z
 
 ## 目标
 

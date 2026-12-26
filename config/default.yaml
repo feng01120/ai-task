@@ -1,6 +1,6 @@
 schema_version: "1.0.0"
 framework: ai-task
-notes: "Default configuration for offline, local-first operation. External retrieval is opt-in."
+notes: "Default configuration for offline, local-first operation. External retrieval is opt-in. State machine and routing rules live in code (state.py / skill.py), not here."
 retrieval:
   top_k: 8
   max_sources: 8
@@ -10,20 +10,3 @@ external:
   enabled: false
   url: ""
   timeout_seconds: 5
-cache:
-  enabled: true
-  dir: "evidence/cache"
-state_machine:
-  states:
-    - draft
-    - evidence_ready
-    - skills_selected
-    - executing
-    - review
-    - done
-    - blocked
-skill_routing:
-  top_k: 3
-  budget: "high"
-  require_confirmation: true
-  block_high_risk_auto_activation: true

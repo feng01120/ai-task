@@ -5,9 +5,9 @@
     "skill_top3_hit_rate": true
   },
   "gate_passed": true,
-  "generated_at": "2026-12-26T12:11:51Z",
+  "generated_at": "2026-12-26T12:20:47Z",
   "metrics": {
-    "avg_latency_ms": 7.47,
+    "avg_latency_ms": 7.34,
     "citation_traceability_rate": 1.0,
     "completed": 24,
     "completion_rate": 1.0,
@@ -54,7 +54,7 @@
         "fact-check"
       ],
       "id": "eval-tech-001",
-      "latency_ms": 7.47,
+      "latency_ms": 8.22,
       "skill_hit": true,
       "template": "tech-survey",
       "top3": [
@@ -100,7 +100,7 @@
         "doc-reader"
       ],
       "id": "eval-tech-002",
-      "latency_ms": 7.47,
+      "latency_ms": 6.91,
       "skill_hit": true,
       "template": "tech-survey",
       "top3": [
@@ -146,7 +146,7 @@
         "outline-writer"
       ],
       "id": "eval-tech-003",
-      "latency_ms": 6.59,
+      "latency_ms": 6.88,
       "skill_hit": true,
       "template": "tech-survey",
       "top3": [
@@ -191,7 +191,7 @@
         "comparison-matrix"
       ],
       "id": "eval-tech-004",
-      "latency_ms": 8.77,
+      "latency_ms": 6.82,
       "skill_hit": true,
       "template": "tech-survey",
       "top3": [
@@ -237,7 +237,7 @@
         "web-search"
       ],
       "id": "eval-tech-005",
-      "latency_ms": 6.62,
+      "latency_ms": 6.31,
       "skill_hit": true,
       "template": "tech-survey",
       "top3": [
@@ -283,7 +283,7 @@
         "doc-reader"
       ],
       "id": "eval-tech-006",
-      "latency_ms": 6.61,
+      "latency_ms": 6.85,
       "skill_hit": true,
       "template": "tech-survey",
       "top3": [
@@ -330,7 +330,7 @@
         "local-corpus-search"
       ],
       "id": "eval-tech-007",
-      "latency_ms": 6.74,
+      "latency_ms": 6.61,
       "skill_hit": true,
       "template": "tech-survey",
       "top3": [
@@ -377,7 +377,7 @@
         "local-corpus-search"
       ],
       "id": "eval-tech-008",
-      "latency_ms": 8.43,
+      "latency_ms": 7.02,
       "skill_hit": true,
       "template": "tech-survey",
       "top3": [
@@ -423,7 +423,7 @@
         "outline-writer"
       ],
       "id": "eval-code-001",
-      "latency_ms": 6.95,
+      "latency_ms": 7.03,
       "skill_hit": true,
       "template": "codebase-plan",
       "top3": [
@@ -469,7 +469,7 @@
         "doc-reader"
       ],
       "id": "eval-code-002",
-      "latency_ms": 7.35,
+      "latency_ms": 6.86,
       "skill_hit": true,
       "template": "codebase-plan",
       "top3": [
@@ -516,7 +516,7 @@
         "outline-writer"
       ],
       "id": "eval-code-003",
-      "latency_ms": 7.03,
+      "latency_ms": 6.8,
       "skill_hit": true,
       "template": "codebase-plan",
       "top3": [
@@ -562,7 +562,7 @@
         "outline-writer"
       ],
       "id": "eval-code-004",
-      "latency_ms": 6.63,
+      "latency_ms": 6.85,
       "skill_hit": true,
       "template": "codebase-plan",
       "top3": [
@@ -607,7 +607,7 @@
         "codebase-scan"
       ],
       "id": "eval-code-005",
-      "latency_ms": 11.49,
+      "latency_ms": 7.06,
       "skill_hit": true,
       "template": "codebase-plan",
       "top3": [
@@ -653,7 +653,7 @@
         "outline-writer"
       ],
       "id": "eval-code-006",
-      "latency_ms": 8.17,
+      "latency_ms": 9.07,
       "skill_hit": true,
       "template": "codebase-plan",
       "top3": [
@@ -699,7 +699,7 @@
         "outline-writer"
       ],
       "id": "eval-code-007",
-      "latency_ms": 6.67,
+      "latency_ms": 7.53,
       "skill_hit": true,
       "template": "codebase-plan",
       "top3": [
@@ -746,7 +746,7 @@
         "outline-writer"
       ],
       "id": "eval-code-008",
-      "latency_ms": 6.39,
+      "latency_ms": 6.78,
       "skill_hit": true,
       "template": "codebase-plan",
       "top3": [
@@ -792,7 +792,7 @@
         "local-corpus-search"
       ],
       "id": "eval-trouble-001",
-      "latency_ms": 6.72,
+      "latency_ms": 8.42,
       "skill_hit": true,
       "template": "troubleshoot",
       "top3": [
@@ -838,7 +838,7 @@
         "local-corpus-search"
       ],
       "id": "eval-trouble-002",
-      "latency_ms": 6.57,
+      "latency_ms": 7.42,
       "skill_hit": true,
       "template": "troubleshoot",
       "top3": [
@@ -883,7 +883,7 @@
         "log-triage"
       ],
       "id": "eval-trouble-003",
-      "latency_ms": 8.47,
+      "latency_ms": 10.58,
       "skill_hit": true,
       "template": "troubleshoot",
       "top3": [
@@ -929,7 +929,7 @@
         "fact-check"
       ],
       "id": "eval-trouble-004",
-      "latency_ms": 6.91,
+      "latency_ms": 7.32,
       "skill_hit": true,
       "template": "troubleshoot",
       "top3": [
@@ -975,7 +975,7 @@
         "outline-writer"
       ],
       "id": "eval-trouble-005",
-      "latency_ms": 9.06,
+      "latency_ms": 7.22,
       "skill_hit": true,
       "template": "troubleshoot",
       "top3": [
@@ -1022,7 +1022,7 @@
         "log-triage"
       ],
       "id": "eval-trouble-006",
-      "latency_ms": 6.5,
+      "latency_ms": 6.52,
       "skill_hit": true,
       "template": "troubleshoot",
       "top3": [
@@ -1068,7 +1068,7 @@
         "local-corpus-search"
       ],
       "id": "eval-trouble-007",
-      "latency_ms": 8.55,
+      "latency_ms": 8.29,
       "skill_hit": true,
       "template": "troubleshoot",
       "top3": [
@@ -1114,7 +1114,7 @@
         "web-search"
       ],
       "id": "eval-trouble-008",
-      "latency_ms": 7.0,
+      "latency_ms": 6.64,
       "skill_hit": true,
       "template": "troubleshoot",
       "top3": [

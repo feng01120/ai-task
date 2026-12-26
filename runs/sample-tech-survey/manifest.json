@@ -4,25 +4,25 @@
     "note": "stdlib only: no third-party runtime dependencies",
     "sha256": "985eef0d8a8dd9137f556e8585a06646bbf67d93d3f9e55c205a71d46426f1c3"
   },
-  "execution_time_utc": "2026-12-26T12:11:44Z",
+  "execution_time_utc": "2026-12-26T12:20:31Z",
   "framework": {
     "name": "ai-task",
     "version": "0.2.0"
   },
-  "git_commit": "d929a25b949d81833edf4631cadfc7b8adddee75",
+  "git_commit": "df1eeddc8f09db3dff68771c7936357d33293375",
   "hashes": {
-    "cache": "sha256:9dbf290be58eba66",
-    "evidence": "c98e658ab79acbade65408680c21a6d7206947b3e585a68ade8fa802853abd38",
-    "input": "6db154350f9901fb834ca994b04a2e041fd4b59e996537828f180be171d904b2",
+    "evidence": "1347638899228bf50b24d8e41579a69f148b7fcdf7530fbc76dad93ec526298c",
+    "evidence_config": "sha256:9dbf290be58eba66",
+    "input": "a65e8d364d9c1fc943dac8f406c2c370b0821ee8dc39aa6780104994a6a3bae2",
     "output": "b72da85ad6309588f710e5dcd4edff623dd4f0ad0a9f4265308a25c0c5f941f5",
-    "retrieval_config": "244029280254182f",
+    "retrieval_config": "bacd84d240c6e4f1",
     "skill_index": "afab012b33be0b47327d6cb2e5009665eb9d78aab3e02ddd352addc024b0a330",
-    "skills_used": "6e1cd41b918512bc83b442959dbd45705d4dd2efd06c30b2aad3dbc0ca5c0693",
+    "skills_used": "e9af745042866ea6f5fe8c6f271d900e4fba52fc08a6e07c757ccde664a0f507",
     "template": "dc34af67f5775d6f4b8996d742ebebeeb0d095af3af4a50ed5219747376cb4f1"
   },
   "metrics": {
     "cost_usd": 0.0,
-    "duration_ms": 992,
+    "duration_ms": 889,
     "retrieval_calls": 2,
     "rework_count": 0,
     "skill_candidates": 3,

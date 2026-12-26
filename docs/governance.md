@@ -17,7 +17,7 @@
 1. **第 0 节硬门**：任何新模板、技能、适配器、协议字段或脚本，PR 必须包含 prior-art 检索记录（检索式 + Top 结果 + 为什么仍需新增/不能复用现成物），并同步更新 `docs/prior-art.md` 的相邻项目表与覆盖矩阵。缺少这一项的 PR 不进入评审。
 2. **先讨论后实现（大改动）**：涉及 schema 破坏性变更、路由算法、评测指标、状态机的 PR，先开 issue 说明动机与影响，维护者确认方向后再实现。
 3. **小改动直接 PR**：文档修正、错别字、测试补充、新的评测任务（不改阈值）可直接提 PR。
-4. **合并条件**：CI 全绿（`bootstrap --run-check`、`unittest`、`eval`、`check.py`、`reproduce_release.py`）；至少 1 位维护者批准；无未解决的 blocking 评审意见。
+4. **合并条件**：CI 全绿（`unittest`、`check.py`、`eval`、`reproduce_release.py`）；至少 1 位维护者批准；无未解决的 blocking 评审意见。
 5. **懒共识**：非争议 PR 在 7 天内无反对即视为通过（由维护者合并）；有争议则以维护者裁决为准，并在 PR 中记录理由。
 6. **不得悄悄改基线**：`eval/baseline.json` 的阈值变更或 `--update-baseline` 的提交必须在 PR 描述里贴出 before/after 指标；不得为了「让闸门通过」而降低阈值（降阈值需要 issue 讨论并记录在 CHANGELOG）。
 
@@ -29,7 +29,7 @@
 2. 更新 `src/ai_task/version.py` 的 `__version__` 与 `pyproject.toml`、`CITATION.cff` 的 `version`、`date-released`；
 3. 若是 schema 破坏性变更：确认 `docs/migration.md` 新章节、`fixtures/schema/` 正反例、`schemas/index.yaml`、`config/schema-versions.yaml` 均已更新；
 4. 重新生成样例运行与基线：`python scripts/ai-task.py demo --force` → `python scripts/eval.py --update-baseline`；
-5. 跑完整质量闸：`python scripts/bootstrap.py --run-check`、`python -m unittest discover -s tests -t .`、`python scripts/eval.py`、`python scripts/reproduce.py sample-tech-survey`、`python scripts/reproduce_release.py`；
+5. 跑完整质量闸：`python scripts/check.py`、`python -m unittest discover -s tests -t .`、`python scripts/eval.py`、`python scripts/reproduce.py sample-tech-survey`、`python scripts/reproduce_release.py`；
 6. `git tag -a vX.Y.Z -m "ai-task X.Y.Z"` 并推送；在托管平台创建 Release，正文取 CHANGELOG 对应段落；
 7. 发布后复查 `docs/prior-art.md` §3.2 的命名冲突（尤其是发布到 PyPI 前）。
 

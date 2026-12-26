@@ -66,7 +66,7 @@ def run_eval(root: Path | str, out_dir: Path | str | None = None,
             instance = template_mod.instantiate(tpl, row.get("inputs") or {}, name=row.get("name"))
             if row.get("goal"):
                 instance["goal"] = row["goal"]
-            pack = build_evidence(instance, root, offline=True, use_cache=False)
+            pack = build_evidence(instance, root, offline=True)
             errors.extend(validate_evidence(pack, root))
             route_res = skill_mod.route(
                 instance, skills, topk=3, offline=True,

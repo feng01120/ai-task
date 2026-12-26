@@ -12,8 +12,6 @@ venv/
 
 # ai-task runtime artifacts
 *.tmp
-evidence/cache/
-runs/*/manifest.json.tmp
 
 # OS / editor
 .DS_Store

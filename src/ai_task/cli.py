@@ -185,12 +185,7 @@ def cmd_skill_route(args: argparse.Namespace, root: Path) -> int:
 def cmd_evidence_build(args: argparse.Namespace, root: Path) -> int:
     run_dir = Path(args.run_dir)
     task = read_json(run_dir / "task.json")
-    pack = evidence_mod.build_evidence(
-        task,
-        root,
-        offline=not args.online,
-        use_cache=False if args.no_cache else None,
-    )
+    pack = evidence_mod.build_evidence(task, root, offline=not args.online)
     errs = evidence_mod.validate_evidence(pack, root)
     if errs:
         for e in errs:
@@ -311,7 +306,7 @@ def cmd_demo(args: argparse.Namespace, root: Path) -> int:
     tpl = template_mod.load_template(root, "tech-survey")
     run_mod.create_run(root, "tech-survey", tpl["sample_inputs"], out)
     task = read_json(out / "task.json")
-    pack = evidence_mod.build_evidence(task, root, offline=True, use_cache=False)
+    pack = evidence_mod.build_evidence(task, root, offline=True)
     run_mod.record_evidence(out, pack)
     run_mod.transition(out, "evidence_ready", actor="demo", reason="evidence built offline", root=root)
     route_res = skill_mod.route(task, skill_mod.load_skills(root), topk=3,
@@ -377,7 +372,6 @@ def build_parser() -> argparse.ArgumentParser:
     eb.add_argument("run_dir")
     eb.add_argument("--online", action="store_true", help="allow the configured external adapter")
     eb.add_argument("--advance", action="store_true", help="advance state draft -> evidence_ready")
-    eb.add_argument("--no-cache", action="store_true")
     eb.set_defaults(func=cmd_evidence_build)
     ev = esub.add_parser("validate")
     ev.add_argument("file")

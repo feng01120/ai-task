@@ -94,12 +94,13 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "queries", "raw_results", "deduplicated", "findings", "sources",
+        "queries", "raw_results", "filtered_irrelevant", "deduplicated", "findings", "sources",
         "citation_coverage", "retrieval_calls"
       ],
       "properties": {
         "queries": {"type": "integer", "minimum": 0},
         "raw_results": {"type": "integer", "minimum": 0},
+        "filtered_irrelevant": {"type": "integer", "minimum": 0},
         "deduplicated": {"type": "integer", "minimum": 0},
         "findings": {"type": "integer", "minimum": 0},
         "sources": {"type": "integer", "minimum": 0},

@@ -47,7 +47,7 @@ Spec Kit/OpenSpec 解决「先把 spec 写清楚」；`ai-task` 在此之上要�
 见 `docs/reproducibility.md` §5：如果你手工改写了 `output.md`，或者改了输出合成逻辑，就会出现「哈希是旧的/内容与重建不同」。前者请重新走完流程生成新 manifest；后者请 `demo --force` 重新生成样例运行。
 
 **Q15. 能把 `runs/` 提交到 Git 吗？**
-可以，样例运行 `runs/sample-tech-survey` 就是提交的（约 30 KB 文本）；证据缓存 `evidence/cache/` 已在 `.gitignore` 中忽略。个人隐私/敏感数据不要放进 `inputs` 或语料——它们会被写入 `task.json`、`evidence.json`、`output.md` 与 manifest 哈希。
+可以，样例运行 `runs/sample-tech-survey` 就是提交的（纯文本）。个人隐私/敏感数据不要放进 `inputs` 或语料——它们会被写入 `task.json`、`evidence.json`、`output.md` 与 manifest 哈希。
 
 ## 维护与发布
 

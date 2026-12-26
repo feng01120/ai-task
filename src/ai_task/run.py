@@ -15,6 +15,7 @@ Run directory layout (docs/protocol.md):
 
 from __future__ import annotations
 
+import json
 import platform
 import subprocess
 from datetime import datetime, timezone
@@ -238,7 +239,6 @@ def all_acceptance_passed(results: list[dict]) -> bool:
 # ---------------------------------------------------------------------------
 
 def append_log(run_dir: Path, event: dict) -> None:
-    import json
     line = json.dumps(event, ensure_ascii=False, sort_keys=True)
     with open(Path(run_dir) / "log.jsonl", "a", encoding="utf-8", newline="\n") as fh:
         fh.write(line + "\n")
@@ -352,7 +352,12 @@ def write_output(run_dir: Path | str, output_text: str) -> None:
 # State transitions
 # ---------------------------------------------------------------------------
 
-def _check_preconditions(run_dir: Path, root: Path, task: dict, to_state: str) -> None:
+def _check_preconditions(run_dir: Path, root: Path, task: dict, to_state: str) -> list[dict] | None:
+    """Raise StateTransitionError when ``to_state`` is not allowed yet.
+
+    For ``done`` the evaluated acceptance results are returned so the caller
+    can store them (every path into ``done`` leaves the same trace).
+    """
     if to_state == "evidence_ready":
         ev_path = run_dir / "evidence.json"
         if not ev_path.is_file():
@@ -395,6 +400,8 @@ def _check_preconditions(run_dir: Path, root: Path, task: dict, to_state: str) -
         if not all_acceptance_passed(results):
             failed = [f"{r['id']} ({r['criterion']})" for r in results if r.get("passed") is not True]
             raise StateTransitionError("acceptance criteria not met: " + "; ".join(failed))
+        return results
+    return None
 
 
 def transition(run_dir: Path | str, to_state: str, actor: str = "user", reason: str = "",
@@ -406,7 +413,7 @@ def transition(run_dir: Path | str, to_state: str, actor: str = "user", reason: 
     state.assert_transition(from_state, to_state)
     if to_state == "blocked" and not str(reason).strip():
         raise StateTransitionError("entering blocked requires a non-empty reason")
-    _check_preconditions(run_dir, root, task, to_state)
+    acceptance = _check_preconditions(run_dir, root, task, to_state)
 
     now = utc_now()
     if from_state == "review" and to_state == "executing":
@@ -423,12 +430,15 @@ def transition(run_dir: Path | str, to_state: str, actor: str = "user", reason: 
     elif from_state == "blocked":
         run["blocked_reason"] = None
         task["blocked_reason"] = None
+    if acceptance is not None:
+        run["acceptance_results"] = acceptance
     write_json(run_dir / "run.json", run)
     write_json(run_dir / "task.json", task)
     append_log(run_dir, {"ts": now, "event": "transition", "from": from_state, "to": to_state,
                          "actor": actor, "reason": reason or ""})
     if to_state == "done":
         write_manifest(root, run_dir)
+        write_review(run_dir)
     return run
 
 
@@ -468,9 +478,7 @@ def complete_run(run_dir: Path | str, actor: str = "user",
 
     if run["status"] == "executing":
         transition(run_dir, "review", actor=actor, reason="output ready for review", root=root)
-    transition(run_dir, "done", actor=actor, reason="all acceptance checks passed", root=root)
-    write_review(run_dir)
-    return read_json(run_dir / "run.json")
+    return transition(run_dir, "done", actor=actor, reason="all acceptance checks passed", root=root)
 
 
 def execute_offline(run_dir: Path | str, root: Path | str | None = None) -> str:
@@ -566,7 +574,7 @@ def write_manifest(root: Path | str, run_dir: Path | str) -> dict:
             "skills_used": sha256_file(run_dir / "skills_used.yaml")
             if (run_dir / "skills_used.yaml").is_file() else None,
             "retrieval_config": retrieval_config_hash,
-            "cache": (evidence or {}).get("config_hash"),
+            "evidence_config": (evidence or {}).get("config_hash"),
             "input": sha256_file(run_dir / "task.json"),
             "evidence": sha256_file(run_dir / "evidence.json")
             if (run_dir / "evidence.json").is_file() else None,
@@ -588,23 +596,58 @@ def write_manifest(root: Path | str, run_dir: Path | str) -> dict:
     return manifest
 
 
-def write_review(run_dir: Path | str) -> None:
+def write_review(run_dir: Path | str) -> dict:
+    """Write ``review.md`` from what the run actually recorded.
+
+    Every improvement item is derived from run data (rework count, unresolved
+    evidence gaps, conflicts, adapter errors, manual-only acceptance items);
+    "no improvement" is only claimed when none of those signals is present.
+    Returns the list of improvement items (also appended to the log).
+    """
     run_dir = Path(run_dir)
     run, task = load_run(run_dir)
-    text = "\n".join([
+    ev_path = run_dir / "evidence.json"
+    evidence = read_json(ev_path) if ev_path.is_file() else {}
+    selection = miniyaml.load_file(run_dir / "skills_used.yaml") or {}
+
+    unresolved = [str(u) for u in (evidence.get("unresolved") or [])]
+    conflicts = evidence.get("conflicts") or []
+    degraded = sorted({str(d.get("adapter")) for d in (evidence.get("degradation") or [])
+                       if d.get("status") == "error"})
+    manual = [r["id"] for r in run.get("acceptance_results", []) if r.get("passed") is None]
+    rework = int(run.get("metrics", {}).get("rework_count", 0))
+
+    items: list[str] = []
+    if rework:
+        reasons = [h.get("reason", "") for h in run.get("state_history", []) if h.get("to") == "executing" and h.get("from") == "review"]
+        items.append(f"返工 {rework} 次（{'；'.join(r for r in reasons if r) or '未记录理由'}）：回查模板步骤与技能路由是否匹配本任务")
+    for c in conflicts:
+        items.append(f"冲突未裁定「{c.get('topic')}」：在模板 evidence_required 中补充能区分立场的来源，或人工裁定后记录")
+    if degraded:
+        items.append(f"适配器出错（{', '.join(degraded)}）：修复后重跑，否则结论只基于剩余来源")
+    if manual:
+        items.append(f"验收项 {', '.join(manual)} 只能人工判断：能写成表达式的补到模板 acceptance[].check")
+
+    selected = [str(s) for s in (selection.get("selected") or [])]
+    lines = [
         f"# Run review — {run['run_id']}",
         "",
         f"- task: `{task['task_id']}` ({task['template_id']})",
-        f"- 缺失证据: 无",
-        f"- 误激活技能: 无",
-        f"- 返工点: {int(run.get('metrics', {}).get('rework_count', 0))}",
+        f"- 激活技能: {', '.join(selected) or '无'}（确认: {selection.get('confirmed_by') or '未确认'}）",
+        f"- 缺失证据: {'；'.join(unresolved) if unresolved else '无'}",
+        f"- 返工点: {rework}",
         "",
         "## 下一次应修改的模板/技能/规则",
         "",
-        "- 无改进项（理由：离线最小闭环基线运行，验收全部通过，未发现需回写的模板/技能/路由规则问题）",
-        "",
-    ])
-    write_text(run_dir / "review.md", text)
+    ]
+    if items:
+        lines.extend(f"- {item}" for item in items)
+    else:
+        lines.append("- 无改进项（理由：无返工、无未裁定冲突、无适配器错误、无仅人工验收项）")
+    lines.append("")
+    write_text(run_dir / "review.md", "\n".join(lines))
+    append_log(run_dir, {"ts": utc_now(), "event": "review_written", "improvement_items": len(items)})
+    return items
 
 
 def run_ref_to_dir(root: Path | str, run_ref: str) -> Path:

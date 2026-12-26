@@ -20,7 +20,7 @@
 | `hashes.skill_index` | `skills/index.yaml` 的 sha256 |
 | `hashes.skills_used` | 本次运行 `skills_used.yaml` 的 sha256 |
 | `hashes.retrieval_config` | `config/default.yaml` 与 `config/rewrites.yaml` 文件哈希的联合哈希（前 16 位 hex） |
-| `hashes.cache` | 证据包里的 `config_hash`（如 `sha256:...`） |
+| `hashes.evidence_config` | 证据包里的 `config_hash`（如 `sha256:...`） |
 | `hashes.input` | `task.json` 的 sha256 |
 | `hashes.evidence` | `evidence.json` 的 sha256 |
 | `hashes.output` | `output.md` 的 sha256 |
@@ -36,7 +36,7 @@
 | 1 | `manifest_hash.input` | `sha256(run_dir/task.json)` 与 `manifest.hashes.input` 一致 |
 | 2 | `manifest_hash.evidence` | `sha256(run_dir/evidence.json)` 与 `manifest.hashes.evidence` 一致 |
 | 3 | `manifest_hash.output` | `sha256(run_dir/output.md)` 与 `manifest.hashes.output` 一致 |
-| 4 | `evidence.normalized_equal` | 以离线模式重建证据包（`use_cache=False`），去掉时间类易变字段后与存档 `evidence.json` 规范 JSON 完全一致 |
+| 4 | `evidence.normalized_equal` | 以离线模式重建证据包（每次都从语料重建，没有缓存），去掉时间类易变字段后与存档 `evidence.json` 规范 JSON 完全一致 |
 | 5 | `output.equal` | 用任务 + 重建证据包重新合成输出，与存档 `output.md` **去掉末尾 `## 验收对照` 段落之后**逐字符一致（验收表是 `done` 时追加的） |
 | 6 | `evidence.valid` | 存档证据包仍通过 `validate_evidence`（schema + 引用完整性 + coverage 一致性） |
 

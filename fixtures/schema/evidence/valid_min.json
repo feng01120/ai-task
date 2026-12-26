@@ -3,7 +3,10 @@
   "evidence_id": "ev-abc123",
   "task_id": "task-fixture-0001",
   "query": "fixture query",
-  "rewritten_queries": ["fixture query", "fixture query overview"],
+  "rewritten_queries": [
+    "fixture query",
+    "fixture query overview"
+  ],
   "generated_at": "2026-12-26T00:00:00Z",
   "config_hash": "deadbeef",
   "sources": [
@@ -24,18 +27,25 @@
     {
       "id": "f-001",
       "statement": "Fixture statement backed by src-001.",
-      "citations": ["src-001"],
+      "citations": [
+        "src-001"
+      ],
       "confidence": "high"
     }
   ],
   "conflicts": [],
   "unresolved": [],
   "degradation": [
-    {"adapter": "external_http", "status": "skipped", "detail": "offline mode: external adapter disabled"}
+    {
+      "adapter": "external_http",
+      "status": "skipped",
+      "detail": "offline mode: external adapter disabled"
+    }
   ],
   "stats": {
     "queries": 2,
     "raw_results": 1,
+    "filtered_irrelevant": 0,
     "deduplicated": 1,
     "findings": 1,
     "sources": 1,

@@ -42,7 +42,7 @@ python scripts/eval.py
 # 4) 一键自检（布局、schema 夹具、模板、技能、样例、样例运行复现、评测闸门、占位符扫描）
 python scripts/check.py
 
-# 5) 单元测试（68 条，stdlib unittest）
+# 5) 单元测试（72 条，stdlib unittest）
 python -m unittest discover -s tests -t . -v
 ```
 
@@ -70,7 +70,7 @@ python scripts/ai-task.py reproduce /tmp/ai-task-demo
 | `template list / validate / show <id>` | 任务模板列表、校验、查看 |
 | `skill list / validate` | 技能索引列表、校验 |
 | `skill route <task.json\|run_dir> [--topk 3] [--online] [--budget low\|medium\|high] [--evidence] [--confirm] [--selected a,b] [--override-reason ...] [--high-risk-confirm] [--json] [--verbose]` | 确定性技能路由；加 `--confirm` 把选择结果写入 `skills_used.yaml` 并推进状态 |
-| `evidence build <run_dir> [--online] [--advance] [--no-cache]` | 生成证据包（离线：本地夹具语料；联网：需显式 `--online` 且配置了 `external`） |
+| `evidence build <run_dir> [--online] [--advance]` | 生成证据包（离线：本地夹具语料；联网：需显式 `--online` 且配置了 `external`；不做缓存，每次从语料重建） |
 | `evidence validate <evidence.json>` | 校验证据包（schema + 引用完整性 + coverage 一致性） |
 | `start --template <id> (--input '<json>' \| --input-file <file>) [--name ...] --out <run_dir>` | 从模板实例化任务并创建运行目录（`draft`） |
 | `run status <run_dir>` | 查看状态、历史、产物勾选 |
@@ -96,7 +96,7 @@ python scripts/ai-task.py reproduce /tmp/ai-task-demo
 | `output.md` | 输出：带内联 `[src-xxx]` 引用的结论、模板专属段落（对比矩阵 / 改造步骤 / 根因假设）、未解决问题、参考来源、**验收对照表** |
 | `run.json` | 运行记录：状态、`state_history`、指标（返工数、检索调用、token、成本） |
 | `log.jsonl` | 只追加事件日志（创建、证据、技能、输出、状态迁移、manifest） |
-| `review.md` | 复盘：需要回写模板/技能/路由规则的改进项（或明确写出「无改进项」及理由） |
+| `review.md` | 复盘：从运行数据推导的改进项（返工、未裁定冲突、出错的适配器、只能人工判断的验收项），无信号时才写「无改进项」及理由 |
 | `manifest.json` | 复现清单：框架版本、git commit、schema 版本、平台、依赖锁哈希、模型标识、各产物 sha256、指标 |
 
 协议细节与每个字段的语义见 [`docs/protocol.md`](docs/protocol.md)。
@@ -117,7 +117,7 @@ draft ──> evidence_ready ──> skills_selected ──> executing ──> r
 - → `evidence_ready`：`evidence.json` 存在、校验通过、至少 1 条 finding、`citation_coverage == 1.0`
 - → `skills_selected`：`skills_used.yaml` 已确认、至少选了 1 个技能、高风险技能必须显式 `high_risk_confirm`
 - → `review`：`output.md` 非空
-- → `done`：模板里的全部验收表达式 PASS
+- → `done`：模板里的全部验收表达式 PASS；无论经 `run complete` 还是 `run advance --to done`，都会写入 `acceptance_results`、manifest 与 `review.md`
 - → `blocked`：必须给非空理由（证据不足时引导进入 blocked，而不是编造结论）
 
 ## 评测与回归
@@ -154,18 +154,17 @@ ai-task/
 ├── CHANGELOG.md / CITATION.cff / pyproject.toml / requirements.lock
 ├── Dockerfile / .dockerignore / .gitignore / .editorconfig
 ├── src/ai_task/            # 纯标准库实现（CLI、模板、证据、技能路由、状态机、run、复现、评测、mini YAML、schema 校验）
-├── scripts/                # ai-task.py、check.py、eval.py、reproduce.py、reproduce_release.py、bootstrap.py、build_fixtures.py
+├── scripts/                # ai-task.py、check.py、eval.py、reproduce.py、reproduce_release.py、build_fixtures.py
 ├── schemas/                # task / skill / evidence / run 四类 JSON Schema + index.yaml
 ├── templates/              # tech-survey、codebase-plan、troubleshoot
 ├── skills/                 # 9 个技能定义 + index.yaml
-├── config/                 # default.yaml（检索/外部适配器/缓存）、rewrites.yaml、schema-versions.yaml
+├── config/                 # default.yaml（检索/外部适配器）、rewrites.yaml、schema-versions.yaml
 ├── fixtures/               # corpus/ 合成语料（48 篇）、schema/ 正反例夹具
 ├── examples/               # 3 个可运行样例（每模板 1 个）
 ├── runs/sample-tech-survey # 已提交的样例运行（可离线复现）
 ├── eval/                   # tasks.yaml（24 条）、baseline.json、report.json、report.md、failures/
 ├── docs/                   # 协议、适配器、技能、模板、复现、评测、迁移、兼容性、非目标、治理、FAQ、prior-art、quickstart
-├── tests/                  # 68 条 unittest
-├── evidence/README.md      # 缓存目录规范
+├── tests/                  # 72 条 unittest
 └── .github/                # CI 工作流、Issue 模板、PR 模板
 ```
 
@@ -198,7 +197,7 @@ ai-task/
 | [`docs/protocol.md`](docs/protocol.md) | 运行目录、四类文档、状态机、验收表达式上下文 |
 | [`docs/skills.md`](docs/skills.md) | 技能字段、路由算法、激活与确认规则 |
 | [`docs/templates.md`](docs/templates.md) | 模板格式、占位符、验收与模板编写 |
-| [`docs/adapters.md`](docs/adapters.md) | 检索适配器契约、离线/在线、降级与缓存 |
+| [`docs/adapters.md`](docs/adapters.md) | 检索适配器契约、离线/在线、降级记录、证据包生成流水线 |
 | [`docs/reproducibility.md`](docs/reproducibility.md) | manifest 字段、reproduce 检查项、能复现与不能复现的边界 |
 | [`docs/evaluations.md`](docs/evaluations.md) | 评测集设计、指标定义、基线与更新流程 |
 | [`docs/migration.md`](docs/migration.md) | 从手工对话/旧格式迁移，schema 破坏性变更流程 |
@@ -206,7 +205,6 @@ ai-task/
 | [`docs/non-goals.md`](docs/non-goals.md) | 明确不做什么 |
 | [`docs/governance.md`](docs/governance.md) | 贡献、评审、发布、安全披露 |
 | [`docs/faq.md`](docs/faq.md) | 常见问题 |
-| [`docs/quickstart.md`](docs/quickstart.md) | 见上 |
 
 ## 许可与引用
 
@@ -219,8 +217,8 @@ ai-task/
 提交前的四道闸，CI 与本地一致：
 
 ```bash
-python scripts/bootstrap.py --run-check       # 环境 + 全量自检
-python -m unittest discover -s tests -t . -v  # 68 条单元测试
+python scripts/check.py                   # 布局 + schema 夹具 + 模板/技能/样例 + 样例运行复现 + 评测闸门 + 占位符扫描
+python -m unittest discover -s tests -t . -v  # 72 条单元测试
 python scripts/eval.py                        # 评测闸门（写 eval/report.*）
 python scripts/reproduce_release.py           # 干净副本复现样例运行
 ```

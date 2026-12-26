@@ -54,7 +54,7 @@ class RunLifecycleTests(unittest.TestCase):
     def _evidence_and_skills(self) -> dict:
         self._create()
         task = read_json(self.run_dir / "task.json")
-        pack = evidence_mod.build_evidence(task, ROOT, offline=True, use_cache=False)
+        pack = evidence_mod.build_evidence(task, ROOT, offline=True)
         run_mod.record_evidence(self.run_dir, pack)
         run_mod.transition(self.run_dir, "evidence_ready", actor="test", reason="evidence built", root=ROOT)
         route = skill_mod.route(task, skill_mod.load_skills(ROOT), topk=3, offline=True, evidence_present=True)
@@ -96,7 +96,7 @@ class RunLifecycleTests(unittest.TestCase):
     def test_evidence_ready_requires_findings(self) -> None:
         self._create()
         task = read_json(self.run_dir / "task.json")
-        pack = evidence_mod.build_evidence(task, ROOT, offline=True, use_cache=False)
+        pack = evidence_mod.build_evidence(task, ROOT, offline=True)
         empty = copy.deepcopy(pack)
         empty["findings"] = []
         empty["stats"]["findings"] = 0
@@ -151,6 +151,42 @@ class RunLifecycleTests(unittest.TestCase):
         self.assertEqual(manifest["platform"]["python"].count("."), 2)
         for key in ("duration_ms", "tokens", "cost_usd", "retrieval_calls", "skill_candidates", "rework_count"):
             self.assertIn(key, manifest["metrics"])
+
+    def test_advance_to_done_leaves_the_same_trace_as_complete(self) -> None:
+        """`run advance --to done` must not be a way to skip acceptance records or review."""
+        self._executing_run()
+        run_mod.transition(self.run_dir, "review", actor="test", reason="ready", root=ROOT)
+        run = run_mod.transition(self.run_dir, "done", actor="test", reason="manual close", root=ROOT)
+        self.assertTrue(run["acceptance_results"])
+        self.assertTrue(all(r["passed"] is True for r in run["acceptance_results"]))
+        self.assertTrue((self.run_dir / "review.md").is_file())
+        self.assertTrue((self.run_dir / "manifest.json").is_file())
+        events = [json.loads(line)["event"] for line in (self.run_dir / "log.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(events[-2:], ["manifest_written", "review_written"])
+
+    def test_review_lists_improvement_items_from_run_data(self) -> None:
+        self._executing_run()
+        run_mod.transition(self.run_dir, "review", actor="test", reason="ready", root=ROOT)
+        run_mod.transition(self.run_dir, "executing", actor="test", reason="output too shallow", root=ROOT)
+        run_mod.transition(self.run_dir, "review", actor="test", reason="ready again", root=ROOT)
+        items = run_mod.write_review(self.run_dir)
+        # the sample topic carries an unresolved supports/opposes conflict in the corpus
+        self.assertEqual(len(items), 2, items)
+        self.assertTrue(any("返工 1 次" in i and "output too shallow" in i for i in items), items)
+        self.assertTrue(any("vector-db-local" in i for i in items), items)
+        review = (self.run_dir / "review.md").read_text(encoding="utf-8")
+        self.assertIn("返工 1 次", review)
+        self.assertIn("冲突未解决: vector-db-local", review)  # 缺失证据 line quotes evidence.unresolved
+
+    def test_review_without_signals_says_so_explicitly(self) -> None:
+        self._executing_run()
+        evidence = read_json(self.run_dir / "evidence.json")
+        evidence["conflicts"] = []
+        evidence["unresolved"] = [u for u in evidence["unresolved"] if not u.startswith("冲突未解决")]
+        (self.run_dir / "evidence.json").write_text(json.dumps(evidence, ensure_ascii=False), encoding="utf-8")
+        self.assertEqual(run_mod.write_review(self.run_dir), [])
+        text = (self.run_dir / "review.md").read_text(encoding="utf-8")
+        self.assertIn("无改进项（理由：", text)
 
     def test_complete_run_fails_when_acceptance_not_met(self) -> None:
         self._executing_run()

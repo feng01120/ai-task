@@ -49,7 +49,7 @@ def reproduce_run(root: Path | str, run_ref: str) -> dict[str, Any]:
             diffs.append(f"{fname}: sha256 mismatch against manifest.hashes.{key}")
 
     # 2. rebuild evidence offline ---------------------------------------------
-    rebuilt = build_evidence(task, root, offline=True, use_cache=False)
+    rebuilt = build_evidence(task, root, offline=True)
     same_evidence = canonical_json(strip_volatile(rebuilt)) == canonical_json(strip_volatile(evidence_saved))
     checks.append({"name": "evidence.normalized_equal", "ok": same_evidence,
                    "detail": "rebuilt offline evidence equals stored after stripping time fields"})

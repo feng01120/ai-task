@@ -13,7 +13,7 @@ class EvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.task = sample_task("tech-survey")
-        cls.pack = evidence_mod.build_evidence(cls.task, ROOT, offline=True, use_cache=False)
+        cls.pack = evidence_mod.build_evidence(cls.task, ROOT, offline=True)
 
     def test_pack_validates(self) -> None:
         errs = evidence_mod.validate_evidence(self.pack, ROOT)
@@ -37,7 +37,7 @@ class EvidenceTests(unittest.TestCase):
             self.assertTrue(s["url"].startswith("http"))
 
     def test_evidence_is_deterministic(self) -> None:
-        again = evidence_mod.build_evidence(self.task, ROOT, offline=True, use_cache=False)
+        again = evidence_mod.build_evidence(self.task, ROOT, offline=True)
         self.assertEqual(self.pack["evidence_id"], again["evidence_id"])
         self.assertEqual(self.pack["config_hash"], again["config_hash"])
         self.assertEqual(
@@ -61,23 +61,33 @@ class EvidenceTests(unittest.TestCase):
 
     def test_unknown_topic_has_no_fabricated_findings(self) -> None:
         task = sample_task("tech-survey", {"topic": "zzzz qqqq xyzzy plugh", "context": "none"})
-        pack = evidence_mod.build_evidence(task, ROOT, offline=True, use_cache=False)
+        pack = evidence_mod.build_evidence(task, ROOT, offline=True)
         self.assertEqual(pack["findings"], [])
         self.assertEqual(pack["sources"], [])
         self.assertEqual(pack["stats"]["citation_coverage"], 0.0)
         self.assertIn("未检索到可支持结论的证据", pack["unresolved"][0])
+        # the relevance gate is visible in stats, not silent
+        self.assertGreaterEqual(pack["stats"]["filtered_irrelevant"], 1)
+        self.assertEqual(
+            pack["stats"]["raw_results"],
+            pack["stats"]["filtered_irrelevant"] + pack["stats"]["deduplicated"] + pack["stats"]["sources"],
+        )
 
     def test_off_topic_documents_are_filtered_out(self) -> None:
         task = sample_task("tech-survey", {
             "topic": "本地向量数据库方案（Milvus、Qdrant、pgvector）",
             "context": "单机部署、离线可用",
         })
-        pack = evidence_mod.build_evidence(task, ROOT, offline=True, use_cache=False)
+        pack = evidence_mod.build_evidence(task, ROOT, offline=True)
         titles = " ".join(s["title"] for s in pack["sources"])
         self.assertNotIn("Redis", titles)
         self.assertIn("Milvus", titles)
         # relevance gate must not starve a valid topic
         self.assertGreaterEqual(pack["stats"]["sources"], 3)
+
+    def test_build_evidence_has_no_cache_side_effects(self) -> None:
+        evidence_mod.build_evidence(self.task, ROOT, offline=True)
+        self.assertFalse((ROOT / "evidence").exists())
 
     def test_rewrite_queries(self) -> None:
         cfg = evidence_mod.load_config(ROOT)
