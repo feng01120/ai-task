@@ -40,7 +40,7 @@
 
 - `fixtures/schema/` 的正反例夹具随 schema 演进维护；`scripts/check.py` 会验证「`valid_*` 全部通过、`invalid_*` 全部被拒」。
 - `fixtures/corpus/*.jsonl` 由 `scripts/build_fixtures.py` 生成（确定性），字段清单见 `docs/adapters.md` §3.1；改动语料会影响证据包与 `eval` 基线，需重新生成样例运行并刷新基线。
-- `eval/tasks.yaml` 与 `eval/baseline.json` 随代码提交；`eval/report.json` 的 `generated_at`、`avg_latency_ms` 等每次运行都会变化（属正常差异）。
+- `eval/tasks.yaml` 与 `eval/baseline.json` 随代码提交（`last_report` 只含确定性指标，跨机器重跑一致）；`eval/report.{json,md}` 与 `eval/failures/` 是本地生成物（已 gitignore，不入库），其中的 `generated_at`、`avg_latency_ms` 每次运行都会变化。
 
 ## 6. 与外部工具的兼容性
 

@@ -57,8 +57,8 @@ Acceptance `check` expressions are evaluated with empty builtins and a small con
   `reproduce`, `evaluate`, `cli`.
 - Add or update tests under `tests/` for every behaviour change (bug fix → regression test).
 - If you change evidence selection or routing weights, re-run `python scripts/eval.py` and inspect
-  `eval/report.md`; if metrics legitimately change, run `python scripts/eval.py --update-baseline`
-  and mention the before/after numbers in the PR.
+  the generated `eval/report.md` (local artifact, gitignored); if metrics legitimately change, run
+  `python scripts/eval.py --update-baseline` and mention the before/after numbers in the PR.
 - If a change affects output or evidence format, regenerate the committed sample run:
   `python scripts/ai-task.py demo --force`, then `python scripts/reproduce_release.py`.
 

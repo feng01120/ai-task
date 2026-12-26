@@ -51,25 +51,27 @@
 - `gate_passed = all(metrics[k] >= thresholds[k])`；
 - `eval` 命令在 `gate_passed` 为真时退出 0，否则退出 1 并打印失败任务（`id`、`errors`、`hit`、`top3`）；
 - 每条未完成任务会写一份失败样本到 `eval/failures/<task_id>.json`（用于复盘：失败在证据、路由还是验收）；
-- `--update-baseline` 会把当前指标写入 `eval/baseline.json` 的 `last_report`（保留 `thresholds`）。
+- `--update-baseline` 会把当前**确定性指标**写入 `eval/baseline.json` 的 `last_report`（保留 `thresholds`；不写 `generated_at` / `avg_latency_ms`，跨机器重跑结果一致）。
 
-当前基线（`eval/baseline.json` → `last_report`）：24/24 完成，`completion_rate=1.0`、`skill_top3_hit_rate=1.0`、`citation_traceability_rate=1.0`、`rework_rate=0.0`、`avg_latency_ms≈7`、`tokens=0`、`cost_usd=0.0`。
+当前基线（`eval/baseline.json` → `last_report`）：24/24 完成，`completion_rate=1.0`、`skill_top3_hit_rate=1.0`、`citation_traceability_rate=1.0`、`rework_rate=0.0`、`tokens=0`、`cost_usd=0.0`。
 
 ## 4. 报告产物
 
-| 文件 | 内容 |
-|---|---|
-| `eval/report.json` | 完整报告：`generated_at`、`metrics`、`thresholds`、`gate_passed`、`gate`、`results[]`（每条含 `id/template/completed/skill_hit/expected_skills/top3/traceable_findings/total_findings/acceptance/errors/latency_ms`） |
-| `eval/report.md` | 人类可读摘要：指标表 + 每条任务结果表 |
-| `eval/failures/<id>.json` | 未通过任务的失败样本（含 `failure_modes` 与未通过的验收项） |
-| `eval/baseline.json` | 阈值与最近一次基线指标 |
+| 文件 | 是否入库 | 内容 |
+|---|---|---|
+| `eval/report.json` | 否（运行时生成，gitignore） | 完整报告：`generated_at`、`metrics`、`thresholds`、`gate_passed`、`gate`、`results[]`（每条含 `id/template/completed/skill_hit/expected_skills/top3/traceable_findings/total_findings/acceptance/errors/latency_ms`） |
+| `eval/report.md` | 否（运行时生成，gitignore） | 人类可读摘要：指标表 + 每条任务结果表 |
+| `eval/failures/<id>.json` | 否（运行时生成，gitignore） | 未通过任务的失败样本（含 `failure_modes` 与未通过的验收项） |
+| `eval/baseline.json` | 是 | 阈值与最近一次基线（仅确定性指标） |
+
+报告里的 `generated_at` 与 `avg_latency_ms` 每次运行都会变化，所以它们只存在于本地生成的报告里；运行 `python scripts/eval.py` 不会让工作区出现改动。
 
 ## 5. 标准流程
 
 ```bash
-python scripts/eval.py                     # 写 eval/report.{json,md}，按 baseline 阈值判定闸门
-python scripts/eval.py --out /tmp/eval-out # 报告写到别处（不改动仓库里的报告）
-python scripts/eval.py --update-baseline   # 确认指标变化符合预期后刷新基线
+python scripts/eval.py                     # 写 eval/report.{json,md}（已 gitignore），按 baseline 阈值判定闸门
+python scripts/eval.py --out /tmp/eval-out # 报告写到别处
+python scripts/eval.py --update-baseline   # 确认指标变化符合预期后刷新基线（确定性指标，重跑无 diff）
 ```
 
 `scripts/check.py` 会在临时目录里跑一次 `eval`（不覆盖仓库报告），`eval.gate` 必须通过；CI 同样执行。

@@ -108,6 +108,24 @@ class EvalTests(unittest.TestCase):
             baseline["thresholds"]["skill_top3_hit_rate"],
         )
 
+    def test_baseline_is_deterministic(self) -> None:
+        baseline = read_json(ROOT / "eval" / "baseline.json")
+        last = baseline["last_report"]
+        for key in ("generated_at", "avg_latency_ms"):
+            self.assertNotIn(key, last, "tracked baseline must not store wall-clock fields")
+        for key in ("tasks", "completed", "completion_rate", "skill_top3_hit_rate",
+                    "citation_traceability_rate", "rework_rate", "tokens", "cost_usd"):
+            self.assertIn(key, last)
+
+    def test_update_baseline_keeps_worktree_clean(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="ai-task-baseline-") as tmp:
+            root = Path(tmp) / "repo"
+            shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            before = read_json(root / "eval" / "baseline.json")
+            evaluate_mod.run_eval(root, out_dir=Path(tmp) / "eval-out", update_baseline=True)
+            after = read_json(root / "eval" / "baseline.json")
+            self.assertEqual(before, after)
+
 
 if __name__ == "__main__":
     unittest.main()

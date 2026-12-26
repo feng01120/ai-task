@@ -1,11 +1,9 @@
 {
   "last_report": {
-    "avg_latency_ms": 7.23,
     "citation_traceability_rate": 1.0,
     "completed": 24,
     "completion_rate": 1.0,
     "cost_usd": 0.0,
-    "generated_at": "2026-12-26T12:05:09Z",
     "rework_rate": 0.0,
     "skill_top3_hit_rate": 1.0,
     "tasks": 24,

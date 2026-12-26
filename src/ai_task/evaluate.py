@@ -197,7 +197,9 @@ def run_eval(root: Path | str, out_dir: Path | str | None = None,
     if update_baseline:
         baseline = read_json(baseline_path) if baseline_path.is_file() else {"schema_version": "1.0.0"}
         baseline["thresholds"] = thresholds
-        baseline["last_report"] = {"generated_at": report["generated_at"], **metrics}
+        # Only deterministic metrics go into the tracked baseline: wall-clock latency
+        # and generated_at would make --update-baseline differ on every machine/run.
+        baseline["last_report"] = {k: v for k, v in metrics.items() if k != "avg_latency_ms"}
         write_json(baseline_path, baseline)
 
     report["report_json"] = str(out_dir / "report.json")

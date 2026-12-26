@@ -79,7 +79,7 @@ python -m unittest discover -s tests -t .  # test_sample_run_reproduces_offline 
 
 - 时间字段（`generated_at`、`retrieved_at`、`created_at`、`updated_at`、`execution_time_utc`）与耗时（`duration_ms`）；
 - `manifest.platform`（OS/Python 小版本）、`manifest.git_commit`（提交变化）、`manifest.framework.version`；
-- `eval/report.md` 里的 `avg_latency_ms`（机器负载相关），以及 `report.json` 里的耗时字段；
+- `eval/report.{json,md}` 为本地生成物（不入库），其中 `avg_latency_ms` 与单任务 `latency_ms` 随机器负载变化；`eval/baseline.json` 只记录确定性指标；
 - 在线模式（`--online`）：外部来源的内容、排序、可用性都不由本项目控制；离线 `reproduce` 只重建本地部分，若存档包含 `external_http` 来源，第 4 项通常会失败——这是提醒你「在线结果不可离线复现」；
 - 人工改写的 `output.md`：若你把离线执行器输出替换成模型撰写的内容，`output.equal` 会失败；此时 `reproduce` 的定位是「存档哈希未被动过 + 证据可重建」，而不是「内容可重写」。
 

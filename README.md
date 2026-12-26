@@ -1,6 +1,6 @@
 # ai-task
 
-**证据优先的个人 AI 任务框架（开源可复现版）** —— 本地优先、单用户、可离线，纯 Python 标准库，零第三方依赖。
+**证据优先、可离线复现的个人 AI 任务框架** —— 本地优先、单用户，纯 Python 标准库，零第三方依赖。
 
 `ai-task` 把一次 AI 任务从「随手一句 prompt」变成一条**可检查、可复跑、可评测**的流水线：
 
@@ -23,7 +23,7 @@
 
 ## 与现有项目的关系
 
-第 0 节「先查现有项目，再决定造什么」的结论写在 [`docs/prior-art.md`](docs/prior-art.md)：相邻现成物很多（技能路由库、LLM 评测框架、spec-driven 工具、引用校验工具、run manifest 方案），但**没有发现把「任务模板 → 证据包 → 技能激活 → 状态机 → manifest → 离线复现 → 评测回归」整条链路打包成零依赖本地协议层的项目**。因此本项目的定位不是重复造轮子，而是补齐这一段的粘合层，并在文档里明确列出可复用、可替换的相邻实现。
+动手前先查了现有项目（「先查现有项目，再决定造什么」），结论写在 [`docs/prior-art.md`](docs/prior-art.md)：相邻现成物很多（技能路由库、LLM 评测框架、spec-driven 工具、引用校验工具、run manifest 方案），但**没有发现把「任务模板 → 证据包 → 技能激活 → 状态机 → manifest → 离线复现 → 评测回归」整条链路打包成零依赖本地协议层的项目**。因此本项目的定位不是重复造轮子，而是补齐这一段的粘合层，并在文档里明确列出可复用、可替换的相邻实现。
 
 ## 30 秒上手
 
@@ -36,13 +36,13 @@ python scripts/ai-task.py demo --force
 # 2) 看一眼运行状态
 python scripts/ai-task.py run status runs/sample-tech-survey
 
-# 3) 跑公开评测集（24 条任务）
+# 3) 跑公开评测集（24 条任务；报告写到 eval/report.{json,md}，本地生成物，不入库）
 python scripts/eval.py
 
 # 4) 一键自检（布局、schema 夹具、模板、技能、样例、样例运行复现、评测闸门、占位符扫描）
 python scripts/check.py
 
-# 5) 单元测试（72 条，stdlib unittest）
+# 5) 单元测试（74 条，stdlib unittest）
 python -m unittest discover -s tests -t . -v
 ```
 
@@ -79,7 +79,7 @@ python scripts/ai-task.py reproduce /tmp/ai-task-demo
 | `run complete <run_dir>` | 执行验收表达式，全部 PASS 才推进到 `review → done`，写 manifest 与 `review.md` |
 | `run block <run_dir> --reason <text>` | 进入 `blocked`（必须给理由）；可再 `run advance --to <state>` 恢复 |
 | `reproduce <run_id\|run_dir>` | 离线复现：manifest 哈希、证据重建、输出重建、证据有效性逐项比对 |
-| `eval [--out <dir>] [--update-baseline]` | 跑公开评测集，输出 `eval/report.{json,md}`，达不到阈值闸门即非零退出 |
+| `eval [--out <dir>] [--update-baseline]` | 跑公开评测集，报告写到本地 `eval/report.{json,md}`（不入库），达不到阈值闸门即非零退出 |
 | `demo [--out <dir>] [--force]` | 离线跑通最小闭环 |
 
 脚本入口：`scripts/ai-task.py`（仓库内直接运行）；`pip install -e .` 后会得到同名的 `ai-task` 命令。
@@ -124,18 +124,17 @@ draft ──> evidence_ready ──> skills_selected ──> executing ──> r
 
 公开评测集 `eval/tasks.yaml`：24 条合成任务（`tech-survey` 8 / `codebase-plan` 8 / `troubleshoot` 8），覆盖全部 3 个模板与全部 9 个技能，每条都声明 `expected_skills`、`required_evidence`、`failure_modes`。许可证 CC-BY-4.0，语料与任务均为合成数据。
 
-最近一次基线（`eval/baseline.json`，`python scripts/eval.py` 可复现）：
+最近一次基线（`eval/baseline.json` → `last_report`，只记录确定性指标，重跑无差异）：
 
-| 指标 | 实测 | 阈值 | 通过 |
+| 指标 | 基线值 | 阈值 | 通过 |
 |---|---|---|---|
 | `completion_rate` | 1.0 | ≥ 0.95 | 是 |
 | `skill_top3_hit_rate` | 1.0 | ≥ 0.80 | 是 |
 | `citation_traceability_rate` | 1.0 | ≥ 0.90 | 是 |
 | `rework_rate` | 0.0 | 追踪项 | — |
-| `avg_latency_ms` | ≈ 7 | 追踪项 | — |
 | `tokens` / `cost_usd` | 0 / 0.0 | 追踪项 | — |
 
-说明：离线确定性执行器不调用模型，所以 token 与成本为 0；`skill_top3_hit_rate` 衡量「期望技能是否出现在 Top-3 候选里」，指标定义、任务构造方式与局限见 [`docs/evaluations.md`](docs/evaluations.md)。评测不达标时 `eval` 以非零退出，可直接作为 CI 闸门。
+说明：离线确定性执行器不调用模型，所以 token 与成本为 0；`avg_latency_ms` 与 `generated_at` 随机器负载和运行时刻变化，只写入本地生成的 `eval/report.{json,md}`，不进基线。`eval/report.{json,md}` 与 `eval/failures/` 均为运行时生成物（已 gitignore），跑 `eval` 或 `check.py` 不会弄脏工作区。`skill_top3_hit_rate` 衡量「期望技能是否出现在 Top-3 候选里」，指标定义、任务构造方式与局限见 [`docs/evaluations.md`](docs/evaluations.md)。评测不达标时 `eval` 以非零退出，可直接作为 CI 闸门。
 
 ## 复现
 
@@ -162,9 +161,9 @@ ai-task/
 ├── fixtures/               # corpus/ 合成语料（48 篇）、schema/ 正反例夹具
 ├── examples/               # 3 个可运行样例（每模板 1 个）
 ├── runs/sample-tech-survey # 已提交的样例运行（可离线复现）
-├── eval/                   # tasks.yaml（24 条）、baseline.json、report.json、report.md、failures/
+├── eval/                   # tasks.yaml（24 条）、baseline.json（阈值 + 确定性基线）；report.* 与 failures/ 运行时生成，不入库
 ├── docs/                   # 协议、适配器、技能、模板、复现、评测、迁移、兼容性、非目标、治理、FAQ、prior-art、quickstart
-├── tests/                  # 72 条 unittest
+├── tests/                  # 74 条 unittest
 └── .github/                # CI 工作流、Issue 模板、PR 模板
 ```
 
@@ -192,7 +191,7 @@ ai-task/
 
 | 文档 | 内容 |
 |---|---|
-| [`docs/prior-art.md`](docs/prior-art.md) | 第 0 节：现有项目检索过程、候选对比、差异点与结论 |
+| [`docs/prior-art.md`](docs/prior-art.md) | 现有项目检索过程、候选对比、差异点与结论 |
 | [`docs/quickstart.md`](docs/quickstart.md) | 从零到第一次 `done` 的分步教程 |
 | [`docs/protocol.md`](docs/protocol.md) | 运行目录、四类文档、状态机、验收表达式上下文 |
 | [`docs/skills.md`](docs/skills.md) | 技能字段、路由算法、激活与确认规则 |
@@ -218,7 +217,7 @@ ai-task/
 
 ```bash
 python scripts/check.py                   # 布局 + schema 夹具 + 模板/技能/样例 + 样例运行复现 + 评测闸门 + 占位符扫描
-python -m unittest discover -s tests -t . -v  # 72 条单元测试
-python scripts/eval.py                        # 评测闸门（写 eval/report.*）
+python -m unittest discover -s tests -t . -v  # 74 条单元测试
+python scripts/eval.py                        # 评测闸门（写本地生成物 eval/report.*，已 gitignore）
 python scripts/reproduce_release.py           # 干净副本复现样例运行
 ```
