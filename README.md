@@ -192,7 +192,7 @@ ai-task/
 ├── runs/sample-tech-survey # 已提交的样例运行（可离线复现）
 ├── eval/                   # tasks.yaml（24 条）、baseline.json（阈值 + 确定性基线）；report.* 与 failures/ 运行时生成，不入库
 ├── docs/                   # 协议、适配器、技能、模板、复现、评测、迁移、兼容性、非目标、治理、FAQ、prior-art、quickstart
-├── tests/                  # 86 条 unittest
+├── tests/                  # 87 条 unittest
 └── .github/                # CI 工作流、Issue 模板、PR 模板
 ```
 
@@ -246,7 +246,7 @@ ai-task/
 
 ```bash
 python scripts/check.py                   # 布局 + schema 夹具 + 模板/技能/样例 + skill 同步 + 样例运行复现 + 评测闸门 + 占位符扫描
-python -m unittest discover -s tests -t . -v  # 86 条单元测试
+python -m unittest discover -s tests -t . -v  # 87 条单元测试
 python scripts/eval.py                        # 评测闸门（写本地生成物 eval/report.*，已 gitignore）
 python scripts/reproduce_release.py           # 干净副本复现样例运行
 ```

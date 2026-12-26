@@ -15,9 +15,10 @@
 ## 2. 操作系统与编码
 
 - 纯 Python + 标准库；不调用平台专有 API。唯一的子进程是写 manifest 时的 `git rev-parse HEAD`（只读；不在 PATH 中时 `git_commit` 记为 `unknown`，不影响其它功能）。
-- 所有文本文件为 **UTF-8（无 BOM）**、**LF 行尾**；`util.atomic_write_text` 显式 `newline="\n"`，写入使用「临时文件 + `os.replace`」原子替换。
+- 所有文本文件为 **UTF-8（无 BOM）**、**LF 行尾**；`util.atomic_write_text` 显式 `newline="\n"`，写入使用「临时文件 + `os.replace`」原子替换。仓库以 `.gitattributes` 强制所有平台按 LF 检出，避免 Windows CI 上样例运行的文件哈希失配。
 - 路径处理全部走 `pathlib`；`runs/` 内的相对引用使用 POSIX 风格相对路径（`util.rel_posix`）。
-- 已在 Windows（PowerShell 7，Python 3.13.16）实际运行全部命令；Linux/macOS 由 CI 覆盖；Docker 镜像基于 `python:3.13-slim`（纯离线，无额外系统包）。
+- CLI 启动时把 stdout/stderr 重配为 UTF-8（编码错误时替换字符），因此在 cp1252 等旧代码页的重定向环境里打印中文不会抛 `UnicodeEncodeError`。
+- 已在 Windows（PowerShell 7，Python 3.13.16）实际运行全部命令，并在 GitHub Actions 覆盖 `ubuntu-latest`（3.11/3.12/3.13）与 `windows-latest`（3.13）；Docker 镜像基于 `python:3.13-slim`（纯离线，无额外系统包）。
 - `miniyaml` 拒绝 Tab 缩进并报错（`YamlError`），避免 Windows 编辑器混用缩进导致的静默误解析。
 
 ## 3. Schema 版本策略

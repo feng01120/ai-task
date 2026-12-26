@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -73,6 +74,23 @@ class SkillPackageTests(unittest.TestCase):
             titles = " ".join(s["title"] for s in pack["sources"])
             self.assertIn("uv", titles)
             self.assertNotIn("Milvus", titles)
+
+    def test_wrapper_survives_legacy_windows_stdout_codepage(self) -> None:
+        env = dict(os.environ)
+        env["PYTHONIOENCODING"] = "cp1252"
+        with tempfile.TemporaryDirectory(prefix="ai-task-skill-cp1252-") as tmp:
+            proc = subprocess.run(
+                [sys.executable, str(WRAPPER), "template", "list"],
+                cwd=tmp,
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("tech-survey", proc.stdout)
+        self.assertIn("故障排查", proc.stdout)
 
 
 if __name__ == "__main__":

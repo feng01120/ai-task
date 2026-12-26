@@ -1,0 +1,3 @@
+# Hash manifests record raw file bytes for committed sample runs; check them
+# out with LF on every OS so Windows CI reproduces the same hashes as Linux.
+* text=auto eol=lf

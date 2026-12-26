@@ -441,7 +441,26 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _force_utf8_stdio() -> None:
+    """Make Chinese CLI output safe when stdout/stderr use a legacy code page.
+
+    Windows runners and redirected shells default to cp1252/cp936; printing
+    template/skill descriptions would raise UnicodeEncodeError before the
+    command finishes.  Real Windows consoles already report UTF-8, while
+    StringIO-based tests have no ``reconfigure`` and are skipped.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _force_utf8_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

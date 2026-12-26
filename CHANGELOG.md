@@ -16,8 +16,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - `scripts/sync_skill.py` (`--check` to verify drift) refreshes the skill runtime
   snapshot from the repository; `scripts/check.py` adds `skill.runtime_sync` as its
   10th check and `tests/test_skill_package.py` covers snapshot sync, SKILL.md
-  frontmatter and running the wrapper from an arbitrary directory (86 tests).
+  frontmatter and running the wrapper from an arbitrary directory (87 tests).
 - README author attribution `@烬羽鱼` and a "原版 CLI vs 常驻 Skill" section.
+
+### Fixed
+
+- Windows CI (`windows-latest`, Python 3.13): checkout could convert committed
+  sample-run files to CRLF, breaking hash checks in `reproduce`. Newly added
+  `.gitattributes` (`* text=auto eol=lf`) forces LF checkouts on every OS.
+- Windows CI crashed with `UnicodeEncodeError` when printing Chinese template or
+  skill descriptions under the cp1252 console code page. CLI startup now
+  reconfigures stdout/stderr to UTF-8 with replacement on encoding errors; covered
+  by a `PYTHONIOENCODING=cp1252` subprocess regression test.
 
 ## [0.2.2] — 2026-12-26
 

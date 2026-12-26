@@ -157,7 +157,7 @@ python scripts/ai-task.py run advance /tmp/ai-task-skip --to done
 ```bash
 python scripts/eval.py                      # 24 条评测任务 + 阈值闸门（报告为本地生成物，已 gitignore）
 python scripts/check.py                     # 仓库全量自检
-python -m unittest discover -s tests -t .   # 86 条单元测试
+python -m unittest discover -s tests -t .   # 87 条单元测试
 python scripts/reproduce_release.py         # 干净副本复现样例运行
 ```
 
